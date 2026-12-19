@@ -7,3 +7,6 @@ kenney_monochrome-pirates/
 tests/screenshots/harbor-smoke-*.png
 tests/e2e-run.log
 __pycache__/
+
+# Node.js 开发依赖（Three.js / esbuild，仅用于 3D 构建）
+node_modules/

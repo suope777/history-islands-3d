@@ -1,0 +1,13 @@
+{
+  "name": "history-islands-quiz",
+  "version": "2.0.0",
+  "private": true,
+  "description": "初中历史双人答题课堂小游戏（海岛守城与 3D 海盗素材）",
+  "scripts": {
+    "build:demo": "node demo/build-demo.cjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.187.0"
+  }
+}

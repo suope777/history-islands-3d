@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>3D 海盗要塞 · 素材试看</title>
+<style>
+  :root {
+    --ink: #f6ecd8;
+    --muted: #b9c4d9;
+    --night: #071426;
+    --gold: #ffd17d;
+    --coral: #ff6f5d;
+    --sky: #7bc9ff;
+    --line: rgba(255, 225, 174, .22);
+    --glass: rgba(7, 17, 35, .72);
+    --font-ui: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+    --font-title: "STKaiti", "KaiTi", "FangSong", "Noto Serif SC", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--night); color: var(--ink); font-family: var(--font-ui); }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  #app { position: relative; width: 100%; height: 100%; min-height: 520px; isolation: isolate; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #scene:active { cursor: grabbing; }
+  .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+    background: linear-gradient(180deg, rgba(3, 9, 23, .56) 0%, rgba(3, 9, 23, 0) 20%, rgba(3, 9, 23, 0) 66%, rgba(3, 8, 20, .74) 100%);
+  }
+
+  /* top brand */
+  .topbar { position: absolute; z-index: 4; left: 34px; right: 34px; top: 24px; display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 13px; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
+  .seal { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255, 209, 125, .7); background: radial-gradient(circle at 32% 26%, #ffe6ae 0, #f0b55f 30%, #ac653e 78%, #653b32 100%); color: #3e241d; font-size: 25px; line-height: 1; box-shadow: 0 0 0 4px rgba(7, 17, 35, .38), 0 8px 22px rgba(0, 0, 0, .28); }
+  .brand-copy strong { display: block; font-family: var(--font-title); font-weight: 800; font-size: 27px; letter-spacing: .1em; color: #fff4db; line-height: 1.05; }
+  .brand-copy span { display: block; margin-top: 6px; color: var(--gold); font-size: 11px; font-weight: 700; letter-spacing: .22em; opacity: .9; }
+  .top-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding-top: 3px; }
+  .demo-badge { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(255, 209, 125, .42); border-radius: 999px; padding: 6px 13px; font-size: 12px; letter-spacing: .08em; color: #ffe8bc; background: rgba(9, 18, 34, .55); backdrop-filter: blur(8px); }
+  .demo-badge i { width: 7px; height: 7px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 11px #ffd27a; }
+  .gesture-hint { color: rgba(241, 244, 255, .7); font-size: 12px; letter-spacing: .05em; text-shadow: 0 1px 10px rgba(0,0,0,.7); }
+
+  /* 3D anchored tags */
+  #labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+  .tag { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px 5px 8px; border: 1px solid rgba(255,255,255,.22); border-radius: 5px; background: rgba(5, 14, 30, .78); box-shadow: 0 3px 14px rgba(0,0,0,.35); font-size: 13px; font-weight: 700; letter-spacing: .04em; white-space: nowrap; text-shadow: 0 1px 2px #000; transform: translate(-50%, -50%); will-change: transform; }
+  .tag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tag, #ffd17d); box-shadow: 0 0 9px var(--tag, #ffd17d); }
+  .tag.red { --tag: #ff8a75; border-color: rgba(255, 138, 117, .55); color: #ffe5dc; }
+  .tag.blue { --tag: #86ceff; border-color: rgba(134, 206, 255, .55); color: #e3f2ff; }
+  .tag.ship { --tag: #ffd17d; font-weight: 600; color: #fff0cd; padding: 4px 9px; font-size: 12px; }
+  .tag.ship.red { --tag: #ff8a75; border-color: rgba(255, 138, 117, .55); color: #ffe5dc; }
+  .tag.ship.blue { --tag: #86ceff; border-color: rgba(134, 206, 255, .55); color: #e3f2ff; }
+
+  /* attack announcement */
+  #callout { position: absolute; z-index: 5; top: 100px; left: 50%; transform: translateX(-50%) translateY(-8px); padding: 9px 22px; border-radius: 999px; border: 1px solid rgba(255, 216, 158, .4); background: rgba(9, 18, 34, .78); color: #ffe9c0; font-family: var(--font-title); font-size: 22px; letter-spacing: .09em; text-shadow: 0 2px 10px #000; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; white-space: nowrap; backdrop-filter: blur(6px); }
+  #callout.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* bottom dock */
+  .dock { position: absolute; z-index: 6; left: 50%; bottom: 25px; transform: translateX(-50%); display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; width: min(1240px, calc(100vw - 40px)); padding: 10px 15px; border: 1px solid var(--line); border-radius: 13px; background: linear-gradient(180deg, rgba(11, 24, 43, .84), rgba(5, 14, 28, .82)); box-shadow: 0 18px 48px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.08); backdrop-filter: blur(15px); }
+  .dock-group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+  .dock-label { color: #9babc6; font-size: 11px; font-weight: 700; letter-spacing: .16em; padding-right: 5px; white-space: nowrap; }
+  .dock-divider { width: 1px; height: 24px; background: rgba(255,255,255,.13); }
+  .chip, .fire, .tour { border: 1px solid rgba(255, 255, 255, .16); border-radius: 7px; background: rgba(255,255,255,.045); padding: 8px 12px; font-size: 13px; line-height: 1.2; white-space: nowrap; transition: .16s; }
+  .chip:hover, .tour:hover { border-color: rgba(255, 209, 125, .48); background: rgba(255, 209, 125, .09); }
+  .chip[aria-pressed="true"] { border-color: rgba(255, 209, 125, .8); background: rgba(255, 209, 125, .16); color: #fff1ca; }
+  .chip small { color: #b4c0d4; font-size: 10px; margin-left: 5px; letter-spacing: .03em; }
+  .chip[aria-pressed="true"] small { color: #f4d79e; }
+  .fire { min-width: 112px; padding: 10px 18px; font-family: var(--font-title); font-size: 18px; font-weight: 800; letter-spacing: .1em; color: #fff5e2; box-shadow: 0 5px 16px rgba(0,0,0,.22); }
+  .fire.red { border-color: rgba(255, 133, 112, .65); background: linear-gradient(180deg, #c34a3e, #852c2d); }
+  .fire.blue { border-color: rgba(125, 205, 255, .65); background: linear-gradient(180deg, #2a7bb1, #1c4d79); }
+  .fire:hover { filter: brightness(1.12); }
+  .fire:disabled, .tour:disabled, .chip:disabled { opacity: .45; cursor: default; filter: grayscale(.25); }
+  .tour { color: #d8e6fa; }
+  .tour[aria-pressed="true"] { border-color: rgba(255, 209, 125, .75); background: rgba(255, 209, 125, .15); color: #ffeabe; }
+
+  .credit { position: absolute; z-index: 4; left: 34px; bottom: 94px; color: rgba(215, 224, 241, .6); font-size: 11px; letter-spacing: .045em; text-shadow: 0 1px 8px #000; pointer-events: none; }
+  .credit b { color: rgba(255, 223, 169, .82); font-weight: 600; }
+  .corner-note { position: absolute; z-index: 4; right: 34px; bottom: 94px; color: rgba(215, 224, 241, .6); font-size: 11px; letter-spacing: .045em; text-shadow: 0 1px 8px #000; pointer-events: none; }
+
+  /* loading / failure */
+  #loading { position: absolute; z-index: 20; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: radial-gradient(ellipse at 50% 40%, #173555 0, #081529 55%, #030a18 100%); transition: opacity .4s; }
+  #loading.done { opacity: 0; pointer-events: none; }
+  .spinner { width: 38px; height: 38px; border-radius: 50%; border: 2px solid rgba(255, 209, 125, .22); border-top-color: #ffd17d; animation: spin 1.1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #loadingText { margin: 0; font-family: var(--font-title); letter-spacing: .16em; font-size: 20px; color: #ffe5b3; }
+  #error { position: absolute; z-index: 30; inset: 0; display: grid; place-items: center; background: #081529; color: #ffe7d5; padding: 30px; text-align: center; font-size: 16px; line-height: 1.8; }
+
+  /* floating hit number */
+  .hitnum { position: absolute; z-index: 5; left: 0; top: 0; color: #fff4d3; font-size: 28px; font-weight: 900; font-family: var(--font-title); letter-spacing: .02em; text-shadow: 0 2px 0 #8b2e29, 0 0 18px rgba(255, 138, 92, .95); pointer-events: none; animation: hitfloat .8s ease-out forwards; }
+  @keyframes hitfloat { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.55); } 16% { opacity: 1; transform: translate(-50%, -50%) scale(1.14); } 100% { opacity: 0; transform: translate(-50%, -190%) scale(.95); } }
+
+  @media (max-width: 1100px) {
+    .topbar { left: 20px; right: 20px; top: 16px; }
+    .brand-copy strong { font-size: 22px; }
+    .brand-copy span { font-size: 9px; letter-spacing: .16em; }
+    .seal { width: 38px; height: 38px; font-size: 20px; }
+    .gesture-hint { display: none; }
+    .dock { bottom: 14px; gap: 8px 12px; padding: 8px 10px; width: calc(100vw - 20px); }
+    .dock-label { font-size: 10px; letter-spacing: .05em; padding-right: 2px; }
+    .fire { font-size: 15px; padding: 7px 10px; min-width: 84px; }
+    .chip, .tour { padding: 6px 8px; font-size: 12px; }
+    .chip small { display: none; }
+    .credit, .corner-note { display: none; }
+    #callout { top: 78px; font-size: 18px; }
+  }
+  @media (max-width: 620px) {
+    .dock-divider { display: none; }
+    .dock-group { flex-wrap: wrap; justify-content: center; }
+    .tag { font-size: 11px; padding: 3px 7px; }
+    .tag.ship { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 3s; }
+    .hitnum { animation-duration: .35s; }
+    #callout { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="scene" aria-label="3D 海盗要塞试看场景"></canvas>
+  <div class="vignette"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="seal" aria-hidden="true">⚓</span>
+      <div class="brand-copy">
+        <strong>海盗要塞 · 3D 试看</strong>
+        <span>LOW-POLY HARBOUR STUDY · KENNEY PIRATE KIT</span>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="demo-badge"><i></i>DEMO 试看 · 还不是最终游戏</span>
+      <span class="gesture-hint">拖动旋转 · 滚轮缩放 · 右键拖动平移</span>
+    </div>
+  </header>
+
+  <div id="labels" aria-hidden="true">
+    <span class="tag red" data-tag="redFort">红方要塞</span>
+    <span class="tag blue" data-tag="blueFort">蓝方要塞</span>
+    <span class="tag ship red" data-tag="redShip">快帆船 · 小兵</span>
+    <span class="tag ship blue" data-tag="blueShip">快帆船 · 小兵</span>
+  </div>
+  <div id="callout" aria-live="polite"></div>
+
+  <div class="dock" role="group" aria-label="3D 试看控制">
+    <div class="dock-group">
+      <span class="dock-label">镜头</span>
+      <button class="chip" type="button" data-view="overview" aria-pressed="true">全岛</button>
+      <button class="chip" type="button" data-view="castle" aria-pressed="false">城堡</button>
+      <button class="chip" type="button" data-view="fleet" aria-pressed="false">战船</button>
+    </div>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <div class="dock-group">
+      <span class="dock-label">小兵</span>
+      <button class="chip" type="button" data-ship="steady" aria-pressed="false">铁甲船</button>
+      <button class="chip" type="button" data-ship="assault" aria-pressed="true">快帆船</button>
+      <button class="chip" type="button" data-ship="raid" aria-pressed="false">重炮船</button>
+    </div>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <div class="dock-group">
+      <button class="fire red" type="button" data-attack="red">红方开炮</button>
+      <button class="fire blue" type="button" data-attack="blue">蓝方开炮</button>
+    </div>
+    <span class="dock-divider" aria-hidden="true"></span>
+    <div class="dock-group">
+      <button class="tour" type="button" id="rotateBtn" aria-pressed="false">自动巡游：关</button>
+    </div>
+  </div>
+
+  <div class="credit">素材：<b>Kenney Pirate Kit 2.1</b> · CC0 · 本地离线运行</div>
+  <div class="corner-note">当前是模型试看 Demo，不是完整答题游戏</div>
+
+  <div id="loading" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="loadingText">正在搭建海盗岛…</p>
+  </div>
+  <div id="error" hidden></div>
+</div>
+
+<script>window.DEMO_MODELS = /*__DEMO_MODELS__*/;
+window.DEMO_TEXTURE = /*__DEMO_TEXTURE__*/;</script>
+<script>/*__DEMO_SCRIPT__*/</script>
+</body>
+</html>
