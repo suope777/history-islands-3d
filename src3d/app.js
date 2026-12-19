@@ -45,12 +45,18 @@
     stageError: $('stageError'),
     battleHint: $('battleHint'),
     battleCallout: $('battleCallout'),
-    questionCard: $('questionCard'),
-    questionNo: $('questionNo'),
-    questionStem: $('questionStem'),
-    answerReveal: $('answerReveal'),
-    answerCorrectText: $('answerCorrectText'),
-    answerDetail: $('answerDetail'),
+    redQuestionCard: $('redQuestionCard'),
+    redQuestionNo: $('redQuestionNo'),
+    redQuestionStem: $('redQuestionStem'),
+    redAnswerReveal: $('redAnswerReveal'),
+    redAnswerCorrectText: $('redAnswerCorrectText'),
+    redAnswerDetail: $('redAnswerDetail'),
+    blueQuestionCard: $('blueQuestionCard'),
+    blueQuestionNo: $('blueQuestionNo'),
+    blueQuestionStem: $('blueQuestionStem'),
+    blueAnswerReveal: $('blueAnswerReveal'),
+    blueAnswerCorrectText: $('blueAnswerCorrectText'),
+    blueAnswerDetail: $('blueAnswerDetail'),
     redPanel: $('redPanel'),
     bluePanel: $('bluePanel'),
     redTierPill: $('redTierPill'),
@@ -86,6 +92,11 @@
     cancelExitBtn: $('cancelExitBtn'),
     confirmExitBtn: $('confirmExitBtn'),
     toast: $('toast'),
+  };
+
+  const questionEls = {
+    red: { card: dom.redQuestionCard, no: dom.redQuestionNo, stem: dom.redQuestionStem, reveal: dom.redAnswerReveal, correct: dom.redAnswerCorrectText, detail: dom.redAnswerDetail },
+    blue: { card: dom.blueQuestionCard, no: dom.blueQuestionNo, stem: dom.blueQuestionStem, reveal: dom.blueAnswerReveal, correct: dom.blueAnswerCorrectText, detail: dom.blueAnswerDetail },
   };
 
   /* ------------------------------------------------------------------ */
@@ -291,37 +302,20 @@
 
   function syncRound(s) {
     // 新回合（包括倒数的空题面）只改文字、重置标记；控件节点不重建。
-    if (!s.round) {
-      setText(dom.questionNo, '1');
-      setText(dom.questionStem, '倒数结束，题目揭晓');
-      dom.answerReveal.hidden = true;
-      for (const side of SIDES) {
-        for (let i = 0; i < 4; i++) {
-          setText(optionButtons[side][i].text, '—');
-          optionButtons[side][i].mark.hidden = true;
-          setText(optionButtons[side][i].mark, '');
-          optionButtons[side][i].button.style.removeProperty('--opt-size');
-        }
-      }
-      dom.questionCard.classList.remove('is-tight');
-      dom.questionStem.style.fontSize = '3.6rem';
-      return;
-    }
-
-    const r = s.round;
-    setText(dom.questionNo, String(r.no));
-    setText(dom.questionStem, r.q.stem);
-    dom.answerReveal.hidden = true;
-    dom.questionCard.classList.remove('is-tight');
-    dom.questionStem.style.fontSize = '3.6rem';
-
     for (const side of SIDES) {
+      const q = questionEls[side];
+      q.card.classList.remove('is-tight');
+      q.reveal.hidden = true;
+      q.stem.style.fontSize = '3rem';
+      setText(q.no, s.round ? String(s.round.no) : '1');
+      setText(q.stem, s.round ? s.round.q.stem : '倒数结束，题目揭晓');
       for (let i = 0; i < 4; i++) {
         const ctrl = optionButtons[side][i];
-        setText(ctrl.text, r.options[side][i]);
+        setText(ctrl.text, s.round ? s.round.options[side][i] : '—');
         ctrl.mark.hidden = true;
         setText(ctrl.mark, '');
         ctrl.button.style.removeProperty('--opt-size');
+        ctrl.button.classList.remove('is-submitted');
       }
     }
   }
@@ -415,7 +409,7 @@
       return {
         status: ss.tierChosen ? '已选档 · 等对方' : '请选档',
         tone: ss.tierChosen ? 'chosen' : 'choose',
-        timer: fmtSeconds(s.phaseEndsAt - s.now),
+        timer: '—',
       };
     }
     if (s.phase === 'answer') {
@@ -479,6 +473,8 @@
       for (let i = 0; i < 4; i++) {
         const ctrl = optionButtons[side][i];
         const btn = ctrl.button;
+        const chosen = ss.submitted && ss.answerPosition !== null && i === ss.answerPosition;
+        const showChosen = chosen && !revealed;
         let correctMark = false;
         let wrongMark = false;
         if (revealed) {
@@ -491,12 +487,13 @@
         btn.classList.toggle('is-answerable', canAnswer);
         btn.classList.toggle('is-locked', !canAnswer);
         btn.classList.toggle('is-cooling', cooling);
-        btn.classList.toggle('is-submitted', false);
+        btn.classList.toggle('is-submitted', showChosen);
         btn.classList.toggle('is-correct', correctMark);
         btn.classList.toggle('is-wrong', wrongMark);
         btn.setAttribute('aria-disabled', canAnswer ? 'false' : 'true');
+        btn.setAttribute('aria-pressed', chosen ? 'true' : 'false');
 
-        const markText = correctMark ? '✓ 正确答案' : wrongMark ? '✗ 答错' : '';
+        const markText = correctMark ? '✓ 正确答案' : wrongMark ? '✗ 答错' : showChosen ? '已选 ' + LETTERS[i] : '';
         setText(ctrl.mark, markText);
         ctrl.mark.hidden = markText === '';
       }
@@ -627,21 +624,34 @@
     return node.scrollHeight <= node.clientHeight + 1;
   }
 
-  function fitContent() {
-    dom.questionCard.classList.remove('is-tight');
-    let stemSize = 3.6;
-    dom.questionStem.style.fontSize = stemSize.toFixed(2) + 'rem';
-    let guard = 0;
-    while (!fits(dom.questionCard) && stemSize > 2.7 + 1e-9 && guard++ < 40) {
-      stemSize = Math.max(2.7, +(stemSize - 0.05).toFixed(2));
-      dom.questionStem.style.fontSize = stemSize.toFixed(2) + 'rem';
+  function optionsFit() {
+    for (const side of SIDES) {
+      for (let i = 0; i < 4; i++) {
+        if (!fits(optionButtons[side][i].button)) return false;
+      }
     }
-    if (!fits(dom.questionCard)) {
-      dom.questionCard.classList.add('is-tight');
+    return true;
+  }
+
+  function fitContent() {
+    let stemSize = 3.0;
+    for (const side of SIDES) {
+      questionEls[side].card.classList.remove('is-tight');
+      questionEls[side].stem.style.fontSize = stemSize.toFixed(2) + 'rem';
+      for (let i = 0; i < 4; i++) optionButtons[side][i].button.style.removeProperty('--opt-size');
+    }
+
+    let guard = 0;
+    while (!optionsFit() && stemSize > 2.4 + 1e-9 && guard++ < 40) {
+      stemSize = Math.max(2.4, +(stemSize - 0.05).toFixed(2));
+      for (const side of SIDES) questionEls[side].stem.style.fontSize = stemSize.toFixed(2) + 'rem';
+    }
+    if (!optionsFit()) {
+      for (const side of SIDES) questionEls[side].card.classList.add('is-tight');
       guard = 0;
-      while (!fits(dom.questionCard) && stemSize > 2.7 + 1e-9 && guard++ < 40) {
-        stemSize = Math.max(2.7, +(stemSize - 0.05).toFixed(2));
-        dom.questionStem.style.fontSize = stemSize.toFixed(2) + 'rem';
+      while (!optionsFit() && stemSize > 2.2 + 1e-9 && guard++ < 40) {
+        stemSize = Math.max(2.2, +(stemSize - 0.05).toFixed(2));
+        for (const side of SIDES) questionEls[side].stem.style.fontSize = stemSize.toFixed(2) + 'rem';
       }
     }
 
@@ -665,6 +675,7 @@
       key = [
         s.roundNo,
         s.phase,
+        s.revision,
         s.sides.red.cooldownRemainingMs > 0 ? 'cr' : '-',
         s.sides.blue.cooldownRemainingMs > 0 ? 'cb' : '-',
         window.innerWidth,
@@ -693,10 +704,13 @@
     if (previousPhase !== 'result' && s.phase === 'result' && s.result) populateResult(s.result);
 
     const showReveal = !!(s.round && (s.phase === 'reveal' || s.phase === 'battle' || s.phase === 'result'));
-    setHidden(dom.answerReveal, !showReveal);
-    if (showReveal) {
-      setText(dom.answerCorrectText, s.round.q.options[0]);
-      setText(dom.answerDetail, revealDetail(s.round));
+    for (const side of SIDES) {
+      const q = questionEls[side];
+      q.reveal.hidden = !showReveal;
+      if (showReveal) {
+        setText(q.correct, s.round.q.options[0]);
+        setText(q.detail, revealDetail(s.round));
+      }
     }
 
     renderHud(s);
@@ -730,11 +744,14 @@
     ui.lastBattleKey = '';
     if (stageReady && STAGE) STAGE.reset();
     clearBattleVisuals();
-    dom.answerReveal.hidden = true;
-    dom.answerCorrectText.textContent = '';
-    dom.answerDetail.textContent = '';
-    dom.questionCard.classList.remove('is-tight');
-    dom.questionStem.style.fontSize = '';
+    for (const side of SIDES) {
+      const q = questionEls[side];
+      q.reveal.hidden = true;
+      q.correct.textContent = '';
+      q.detail.textContent = '';
+      q.card.classList.remove('is-tight');
+      q.stem.style.fontSize = '';
+    }
     dom.resultOverlay.hidden = true;
     dom.countdownOverlay.hidden = true;
     dom.exitConfirm.hidden = true;
@@ -772,7 +789,7 @@
       syncSetup();
       return;
     }
-    engine = C.createEngine({ pool: pool, clock: clock });
+    engine = C.createEngine({ pool: pool, clock: clock, tierTimer: false });
     exitConfirmOpen = false;
     resetViewState();
     showGameScreen();

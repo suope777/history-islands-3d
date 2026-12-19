@@ -333,6 +333,8 @@
       ? opts.clock
       : (typeof performance !== 'undefined' && performance.now ? () => performance.now() : () => Date.now());
     const rng = typeof opts.rng === 'function' ? opts.rng : Math.random;
+    // 3D 版不设选档倒计时，必须双方主动选完才开答；默认保留旧版的 3 秒自动稳守。
+    const tierTimer = opts.tierTimer !== false;
     const deck = createDeck(pool, rng);
 
     let initialNow = Number(clock());
@@ -418,7 +420,7 @@
       state.roundNo = no;
       state.round = buildRound(deck.next(), no);
       state.sides = { red: emptySide(), blue: emptySide() };
-      state.tierSelectEndsAt = at + TIER_SELECT_MS;
+      state.tierSelectEndsAt = tierTimer ? at + TIER_SELECT_MS : null;
       state.answerDeadline = { red: null, blue: null };
       state.revealEndsAt = null;
       state.battle = null;
@@ -541,6 +543,12 @@
 
         if (state.phase === 'tierSelect') {
           const matchEnd = state.match.endsAt;
+          if (!tierTimer) {
+            if (matchEnd != null && now >= matchEnd) {
+              endMatch('time');
+            }
+            break;
+          }
           if (matchEnd <= state.tierSelectEndsAt) {
             if (now < matchEnd) break;
             endMatch('time');
@@ -648,6 +656,7 @@
     function phaseEndsAt() {
       if (state.phase === 'countdown') return state.countdownEndsAt;
       if (state.phase === 'tierSelect') {
+        if (!tierTimer) return state.match.endsAt;
         return state.match.endsAt != null ? Math.min(state.tierSelectEndsAt, state.match.endsAt) : state.tierSelectEndsAt;
       }
       if (state.phase === 'answer') {

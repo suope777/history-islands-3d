@@ -56,7 +56,7 @@
         <section class="setup-block rules-block" aria-labelledby="rulesHeading">
           <div class="block-head">
             <h2 id="rulesHeading"><span class="step-num">贰</span>先认识三档战船</h2>
-            <span class="rules-note">同题 · 各选时限 · 答对出船</span>
+            <span class="rules-note">同题 · 各选战船 · 答对出船</span>
           </div>
           <div class="tier-guide">
             <div class="tier-guide-card steady">
@@ -83,6 +83,7 @@
           </div>
           <ul class="tips-list">
             <li>双方都答对时，两艘战船在交战海域互射；幸存的那艘再冲过去炮击对方要塞。</li>
+            <li>双方各选一艘战船后立刻开始作答，选档没有倒计时。</li>
             <li>答错或超时：下一题自己的选项冷却 3 秒，选档不受影响。</li>
             <li>4 分钟到点：要塞耐久多者胜；先被攻破要塞立即结束。</li>
           </ul>
@@ -153,17 +154,16 @@
       </div>
 
       <section class="answer-area" aria-label="下部答题区">
-        <div class="question-card" id="questionCard" aria-live="polite">
-          <div class="question-kicker"><span>第 <b id="questionNo">1</b> 题</span><span class="kicker-sep">◆</span><span>双方同题</span></div>
-          <h2 class="question-stem" id="questionStem">题目准备中…</h2>
-          <div class="answer-reveal" id="answerReveal" hidden>
-            <div class="answer-correct">正确答案：<span id="answerCorrectText"></span></div>
-            <div class="answer-detail" id="answerDetail"></div>
-          </div>
-        </div>
-
         <div class="play-grid">
           <section class="player-panel red" id="redPanel" aria-label="红方操作区" data-tone="idle">
+            <div class="question-card" id="redQuestionCard" aria-live="polite">
+              <div class="question-kicker"><span>第 <b id="redQuestionNo">1</b> 题</span><span class="kicker-sep">◆</span><span>红方题面</span></div>
+              <h2 class="question-stem" id="redQuestionStem">题目准备中…</h2>
+              <div class="answer-reveal" id="redAnswerReveal" hidden>
+                <div class="answer-correct">正确答案：<span id="redAnswerCorrectText"></span></div>
+                <div class="answer-detail" id="redAnswerDetail"></div>
+              </div>
+            </div>
             <div class="player-bar">
               <span class="player-side"><i class="side-shape diamond"></i>红方</span>
               <span class="tier-pill" id="redTierPill" hidden></span>
@@ -177,6 +177,14 @@
           </section>
 
           <section class="player-panel blue" id="bluePanel" aria-label="蓝方操作区" data-tone="idle">
+            <div class="question-card" id="blueQuestionCard" aria-live="polite">
+              <div class="question-kicker"><span>第 <b id="blueQuestionNo">1</b> 题</span><span class="kicker-sep">◆</span><span>蓝方题面</span></div>
+              <h2 class="question-stem" id="blueQuestionStem">题目准备中…</h2>
+              <div class="answer-reveal" id="blueAnswerReveal" hidden>
+                <div class="answer-correct">正确答案：<span id="blueAnswerCorrectText"></span></div>
+                <div class="answer-detail" id="blueAnswerDetail"></div>
+              </div>
+            </div>
             <div class="player-bar">
               <span class="player-side"><i class="side-shape square"></i>蓝方</span>
               <span class="tier-pill" id="blueTierPill" hidden></span>

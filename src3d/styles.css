@@ -498,17 +498,17 @@ button:disabled { cursor: not-allowed; opacity: 0.44; box-shadow: none; }
   background: linear-gradient(155deg, rgba(29, 55, 82, 0.93), rgba(9, 26, 46, 0.96));
   box-shadow: 0 0.5rem 1.8rem rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 240, 213, 0.09);
 }
-.question-kicker { display: flex; align-items: center; gap: 0.8rem; color: #e7bd83; font-size: 1.45rem; font-weight: 700; letter-spacing: 0.07em; }
+.question-kicker { display: flex; align-items: center; gap: 0.6rem; color: #e7bd83; font-size: 1.3rem; font-weight: 700; letter-spacing: 0.06em; }
 .question-kicker b { color: #fff0d2; }
 .kicker-sep { color: rgba(255, 212, 139, 0.55); font-size: 0.9rem; }
-.question-stem { max-width: 100%; margin: 0; color: #fff1d8; font-size: 3.6rem; font-weight: 800; line-height: 1.28; letter-spacing: 0.01em; text-align: center; text-wrap: balance; }
+.question-stem { max-width: 100%; margin: 0; color: #fff1d8; font-size: 3rem; font-weight: 800; line-height: 1.28; letter-spacing: 0.01em; text-align: center; text-wrap: balance; }
 .answer-reveal { display: flex; flex-direction: column; align-items: center; gap: 0.14rem; width: 100%; text-align: center; }
-.answer-correct { color: #7fe3bc; font-size: 2.35rem; font-weight: 800; line-height: 1.28; }
+.answer-correct { color: #7fe3bc; font-size: 2rem; font-weight: 800; line-height: 1.28; }
 .answer-correct span { color: #c8f5e1; }
-.answer-detail { max-width: 100%; color: #c7c1ae; font-size: 1.46rem; line-height: 1.35; letter-spacing: 0.01em; }
+.answer-detail { max-width: 100%; color: #c7c1ae; font-size: 1.26rem; line-height: 1.35; letter-spacing: 0.01em; }
 .question-card.is-tight .question-kicker { display: none; }
 .question-card.is-tight .question-stem { line-height: 1.2; }
-.question-card.is-tight .answer-correct { font-size: 2.1rem; }
+.question-card.is-tight .answer-correct { font-size: 1.8rem; }
 .question-card.is-tight .answer-detail { font-size: 1.34rem; }
 
 .play-grid {
@@ -541,6 +541,16 @@ button:disabled { cursor: not-allowed; opacity: 0.44; box-shadow: none; }
 }
 .player-panel.red { --team: var(--red); --team-line: var(--red-line); --team-soft: var(--red-soft); border-color: rgba(255, 131, 110, 0.25); }
 .player-panel.blue { --team: var(--blue); --team-line: var(--blue-line); --team-soft: var(--blue-soft); border-color: rgba(106, 188, 246, 0.25); }
+
+/* 两位玩家各有一份完整题面；卡片随玩家面板排布。 */
+.player-panel > .question-card {
+  width: 100%;
+  padding: 0.56rem 1.15rem 0.64rem;
+  gap: 0.12rem;
+  border-radius: 1rem;
+}
+.player-panel.red > .question-card { border-color: rgba(255, 131, 110, 0.32); }
+.player-panel.blue > .question-card { border-color: rgba(106, 188, 246, 0.32); }
 
 .player-bar { display: flex; align-items: center; gap: 0.65rem; flex: 0 0 auto; min-height: 3.75rem; padding: 0 0.35rem; }
 .player-side { display: inline-flex; align-items: center; flex: 0 0 auto; color: var(--team); font-family: var(--font-title); font-size: 2.05rem; font-weight: 900; letter-spacing: 0.04em; white-space: nowrap; }
@@ -619,6 +629,10 @@ button:disabled { cursor: not-allowed; opacity: 0.44; box-shadow: none; }
 .opt-btn.is-locked { pointer-events: none; }
 .opt-btn.is-cooling { opacity: 0.38; filter: saturate(0.5); }
 .opt-btn.is-answerable:active { box-shadow: inset 0 0 0 0.18rem rgba(255, 213, 150, 0.35); }
+/* 已作答后的本人选项保持清晰可辨，直到揭晓转为对/错配色。 */
+.opt-btn.is-submitted { opacity: 1; border-color: var(--team); background: linear-gradient(180deg, var(--team-soft), rgba(7, 22, 39, 0.94)); box-shadow: inset 0 0 0 0.2rem var(--team-line), 0 0.35rem 1rem rgba(0, 0, 0, 0.24); padding-bottom: 2.6rem; }
+.opt-btn.is-submitted .opt-letter { border-color: var(--team); background: var(--team); color: #08131f; }
+.opt-btn.is-submitted .opt-mark { color: var(--team); }
 .opt-btn.is-correct { border-color: rgba(98, 217, 172, 0.9); background: linear-gradient(180deg, rgba(22, 79, 64, 0.9), rgba(9, 43, 37, 0.94)); opacity: 1; padding-bottom: 2.6rem; }
 .opt-btn.is-correct .opt-letter { border-color: rgba(98, 217, 172, 0.8); background: rgba(76, 189, 148, 0.22); color: #8cebc2; }
 .opt-btn.is-correct .opt-mark { color: #8cebc2; }

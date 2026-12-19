@@ -726,3 +726,66 @@ test('统计只记一次；每回合重置；被拒操作不改状态', () => {
   s = h.snap();
   assert.equal(s.revision, rev);
 });
+
+test('3D 无选档计时：只选一方等待再久也不自动稳守；双方选完才开始作答', () => {
+  let t = 0;
+  const engine = createEngine({ pool: POOL, clock: () => t, rng: mulberry32(31), tierTimer: false });
+  const go = (ms) => {
+    t += ms;
+    engine.tick(t);
+    return engine.snapshot();
+  };
+
+  assert.equal(engine.start(), true);
+  go(2400);
+  let s = engine.snapshot();
+  assert.equal(s.phase, 'tierSelect');
+  assert.equal(s.phaseEndsAt, 242400, '选档阶段没有 3 秒截止，只有整局时钟');
+
+  s = go(9000);
+  assert.equal(s.phase, 'tierSelect', '超过旧版 3 秒也不能自动进作答');
+  assert.equal(s.sides.red.tierChosen, false);
+  assert.equal(s.sides.blue.tierChosen, false);
+  assert.equal(s.sides.red.tier, null);
+  assert.equal(engine.submitAnswer('red', 0), false, '还没选档不能作答');
+
+  assert.equal(engine.chooseTier('red', 'raid'), true);
+  s = go(8000);
+  assert.equal(s.phase, 'tierSelect');
+  assert.equal(s.sides.blue.tierChosen, false);
+  assert.equal(s.sides.blue.tierWasAuto, false, '没选的一方不能被自动补成稳守');
+
+  assert.equal(engine.chooseTier('blue', 'assault'), true);
+  s = engine.snapshot();
+  assert.equal(s.phase, 'answer');
+  assert.equal(s.sides.red.tier, 'raid');
+  assert.equal(s.sides.blue.tier, 'assault');
+  assert.equal(s.sides.red.tierWasAuto, false);
+  assert.equal(s.sides.blue.tierWasAuto, false);
+  assert.equal(s.sides.red.answerRemainingMs, 9000);
+  assert.equal(s.sides.blue.answerRemainingMs, 14000);
+});
+
+test('3D 无选档计时：整局到点仍未选完，直接按剩余要塞结算', () => {
+  let t = 0;
+  const engine = createEngine({ pool: POOL, clock: () => t, rng: mulberry32(32), tierTimer: false });
+  const go = (ms) => {
+    t += ms;
+    engine.tick(t);
+    return engine.snapshot();
+  };
+
+  assert.equal(engine.start(), true);
+  go(2400);
+  assert.equal(engine.chooseTier('blue', 'steady'), true);
+  let s = go(239999);
+  assert.equal(s.phase, 'tierSelect');
+  assert.equal(s.sides.red.tierChosen, false);
+  s = go(1);
+  assert.equal(s.phase, 'result');
+  assert.equal(s.result.reason, 'time');
+  assert.equal(s.result.winner, 'draw');
+  assert.deepEqual(s.result.wall, { red: 40, blue: 40 });
+  assert.equal(s.result.rounds, 1);
+  assert.equal(engine.chooseTier('red', 'steady'), false, '结算后不能再选档');
+});

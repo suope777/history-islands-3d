@@ -17,10 +17,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   const TEST_CLOCK = new URLSearchParams(window.location.search).get('testClock') === '1';
   const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  const ISLAND_X = 11.3;
+  const ISLAND_X = 27.5;
   const ISLAND_Z = -1.2;
   const ISLAND_TOP = 1.95;
   const FORT_SCALE = 0.86;
+  const ISLAND_SCALE = 1.25;
   const SHIP_BASE_Y = 0.08;
 
   /* 性能：上限 1 倍像素比、1024 阴影、低频海面；空闲阶段降帧，开炮时不降帧。 */
@@ -32,8 +33,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   const BATTLE_FPS = 60;
 
   const CAMERA_BASE = {
-    pos: new THREE.Vector3(0, 14.8, 37.5),
-    target: new THREE.Vector3(0, 4.4, 0),
+    pos: new THREE.Vector3(0, 18.8, 39.3),
+    target: new THREE.Vector3(0, 8.8, 0),
     fov: 38,
   };
 
@@ -57,14 +58,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   };
 
   const SHIP_TIERS = {
-    steady: { label: '铁甲船', model: 'ship-pirate-small', scale: 0.41, hp: 12 },
-    assault: { label: '快帆船', model: 'ship-pirate-medium', scale: 0.365, hp: 20 },
-    raid: { label: '重炮船', model: 'ship-pirate-large', scale: 0.29, hp: 30 },
+    steady: { label: '铁甲船', model: 'ship-pirate-small', scale: 0.51, hp: 12 },
+    assault: { label: '快帆船', model: 'ship-pirate-medium', scale: 0.456, hp: 20 },
+    raid: { label: '重炮船', model: 'ship-pirate-large', scale: 0.362, hp: 30 },
   };
 
   const SHIP_HOME = {
-    red: new THREE.Vector3(-4.6, SHIP_BASE_Y, 4.9),
-    blue: new THREE.Vector3(4.6, SHIP_BASE_Y, 4.9),
+    red: new THREE.Vector3(-19.2, SHIP_BASE_Y, 6.4),
+    blue: new THREE.Vector3(19.2, SHIP_BASE_Y, 6.4),
   };
   const DUEL_POINT = {
     red: new THREE.Vector3(-1.7, SHIP_BASE_Y, 2.85),
@@ -123,7 +124,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     shadowDirty: true,
     camShake: null,
     hitnums: [],
-    shipsVisible: { red: true, blue: true },
+    shipsVisible: { red: false, blue: false },
   };
 
   const templates = {};
@@ -361,6 +362,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     const cx = cxOf(side);
     const island = new THREE.Group();
     island.position.set(cx, 0, ISLAND_Z);
+    island.scale.setScalar(ISLAND_SCALE);
     island.name = side + '-island';
 
     const cliff = new THREE.Mesh(
@@ -463,7 +465,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       baseZ: root.position.z,
       shakeStart: -1,
       shakePower: 0,
-      hitPoint: new THREE.Vector3(cxOf(side) + (side === 'red' ? 1.65 : -1.65), 4.85, ISLAND_Z + 0.2),
+      hitPoint: new THREE.Vector3(
+        cxOf(side) + (side === 'red' ? 1.65 : -1.65) * ISLAND_SCALE,
+        4.85 * ISLAND_SCALE,
+        ISLAND_Z + 0.2 * ISLAND_SCALE
+      ),
     };
   }
 
@@ -487,6 +493,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       phase: side === 'red' ? 0.6 : 2.2,
     };
     setShipModel(side, 'steady');
+    root.visible = false;
+    G.shipsVisible[side] = false;
   }
 
   function setShipModel(side, key) {
@@ -523,10 +531,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     sun.position.set(-20, 26, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(SHADOW_SIZE, SHADOW_SIZE);
-    sun.shadow.camera.left = -28;
-    sun.shadow.camera.right = 28;
-    sun.shadow.camera.top = 26;
-    sun.shadow.camera.bottom = -20;
+    sun.shadow.camera.left = -42;
+    sun.shadow.camera.right = 42;
+    sun.shadow.camera.top = 32;
+    sun.shadow.camera.bottom = -22;
     sun.shadow.camera.near = 1;
     sun.shadow.camera.far = 90;
     sun.shadow.bias = -0.0008;
@@ -947,7 +955,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
   function updateIdleShips(t) {
     for (const side of SIDES) {
       const ship = ships[side];
-      ship.root.visible = true;
       ship.root.position.x = SHIP_HOME[side].x;
       ship.root.position.z = SHIP_HOME[side].z;
       const bob = REDUCED ? 0 : Math.sin(t * 0.00115 + ship.phase) * 0.075;
@@ -1122,12 +1129,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     G.battleKey = '';
     for (const side of SIDES) {
       const ship = ships[side];
-      ship.root.visible = true;
+      ship.root.visible = false;
       ship.root.rotation.x = 0;
       ship.root.rotation.z = 0;
       ship.root.rotation.y = SHIP_YAW[side];
       ensureShipTier(side, 'steady');
-      G.shipsVisible[side] = true;
+      G.shipsVisible[side] = false;
       G.tagHpNow[side] = SHIP_TIERS.steady.hp;
     }
     G.shadowDirty = true;
@@ -1156,11 +1163,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         clearEffects();
         G.battle = null;
         G.battleKey = '';
-        for (const side of SIDES) {
-          ships[side].root.visible = true;
-          G.shipsVisible[side] = true;
-          G.tagHpNow[side] = SHIP_TIERS[G.shipsTier[side] || 'steady'].hp;
-        }
+      }
+      const revealCorrect = s.phase === 'reveal' && !!s.round;
+      for (const side of SIDES) {
+        const visible = revealCorrect && !!s.sides[side].correct;
+        ships[side].root.visible = visible;
+        G.shipsVisible[side] = visible;
+        if (s.round) G.tagHpNow[side] = SHIP_TIERS[G.shipsTier[side] || 'steady'].hp;
       }
       updateIdleShips(now);
     }
@@ -1257,12 +1266,12 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
       G.tagVisible = false;
       for (const side of SIDES) {
         hideTag(side);
-        ships[side].root.visible = true;
+        ships[side].root.visible = false;
         ships[side].root.rotation.x = 0;
         ships[side].root.rotation.z = 0;
         ships[side].root.rotation.y = SHIP_YAW[side];
         ships[side].root.position.copy(SHIP_HOME[side]);
-        G.shipsVisible[side] = true;
+        G.shipsVisible[side] = false;
       }
     }
   }

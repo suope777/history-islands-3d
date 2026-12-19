@@ -225,12 +225,19 @@ def test_dual_answer_cycle(browser):
         check(r["correctPosition"]["red"] != r["correctPosition"]["blue"], "双方正确位置应不同")
         eq(r["options"]["red"][r["correctPosition"]["red"]], r["q"]["options"][0], "红方正确位置对应正确项")
         eq(r["options"]["blue"][r["correctPosition"]["blue"]], r["q"]["options"][0], "蓝方正确位置对应正确项")
-        eq(h.txt("#questionStem"), r["q"]["stem"], "题面文本")
+        eq(h.txt("#redQuestionStem"), r["q"]["stem"], "红方题面文本")
+        eq(h.txt("#blueQuestionStem"), r["q"]["stem"], "蓝方题面文本")
+        eq(page.locator(".question-card").count(), 2, "两侧各有一张独立题面卡")
+        eq(h.txt("#redQuestionNo"), "1", "红方题号")
+        eq(h.txt("#blueQuestionNo"), "1", "蓝方题号")
+        check("红方题面" in h.txt("#redQuestionCard"), "红方题面卡标明所属方")
+        check("蓝方题面" in h.txt("#blueQuestionCard"), "蓝方题面卡标明所属方")
         for side in SIDES:
             dom_opts = page.locator(f'.opt-btn[data-side="{side}"] .opt-text').all_inner_texts()
             eq(dom_opts, r["options"][side], f"{side} DOM 选项与引擎一致")
         eq(page.locator(".opt-mark:not([hidden])").count(), 0, "揭晓前不能出现对错标记")
         eq(page.locator(".opt-btn.is-correct").count(), 0, "揭晓前无正确高亮")
+        eq(h.stage()["shipsVisible"], {"red": False, "blue": False}, "选档阶段 3D 舞台不摆出任何战船")
         h.screenshot("e2e-tier-1920.png")
 
         # 红方先选档：未公开，蓝方仍可选
@@ -257,6 +264,7 @@ def test_dual_answer_cycle(browser):
         eq(page.locator('.tier-btn[data-side="red"][data-tier="raid"]').get_attribute("aria-pressed"), "true", "公开后档位 aria-pressed 为真")
         eq(page.locator('.opt-btn[aria-disabled="false"]').count(), 8, "作答阶段选项 aria-disabled 为假")
         eq(page.locator(".opt-btn.is-answerable").count(), 8, "双方 4 个选项都可作答")
+        eq(h.stage()["shipsVisible"], {"red": False, "blue": False}, "作答阶段尚未答对，3D 舞台不应放船")
         eq(h.txt("#redTimer"), "9.0", "红方 9 秒档倒计时")
         eq(h.txt("#blueTimer"), "14.0", "蓝方 14 秒档倒计时")
         eq(h.txt("#redStatus"), "作答中", "红方作答中状态")
@@ -273,6 +281,14 @@ def test_dual_answer_cycle(browser):
         check(not s["sides"]["blue"]["submitted"], "蓝方未作答")
         eq(h.txt("#redStatus"), "已作答 · 等对方", "红方显示已作答")
         eq(h.txt("#blueStatus"), "作答中", "蓝方继续作答")
+        eq(page.locator(".opt-btn.is-submitted").count(), 1, "已答方应恰好有一个已选高亮")
+        submitted = page.locator(".opt-btn.is-submitted")
+        eq(submitted.get_attribute("data-side"), "red", "已选高亮属于红方")
+        eq(submitted.get_attribute("data-pos"), str(red_wrong), "已选高亮对应红方所选位置")
+        eq(submitted.get_attribute("aria-pressed"), "true", "已选按钮 aria-pressed 为真")
+        eq(submitted.locator(".opt-mark").inner_text(), "已选 " + "ABCD"[red_wrong], "已选标记写明选项字母")
+        eq(page.locator(".opt-btn.is-wrong").count(), 0, "对方作答前不提前标红对错")
+        eq(page.locator(".opt-btn.is-correct").count(), 0, "对方作答前不提前标绿答案")
         eq(page.locator('.opt-btn[data-side="red"][aria-disabled="true"]').count(), 4, "红方作答后选项 aria 禁用")
         eq(page.locator('.opt-btn[data-side="blue"][aria-disabled="false"]').count(), 4, "蓝方选项仍可用")
         frozen_red = s["sides"]["red"]["answerRemainingMs"]
@@ -282,8 +298,12 @@ def test_dual_answer_cycle(browser):
         eq(s["sides"]["red"]["answerRemainingMs"], frozen_red, "红方作答后倒计时冻结")
         eq(h.txt("#redTimer"), "9.0", "红方冻结在 9.0")
         eq(h.txt("#blueTimer"), "13.0", "蓝方 14 秒档减到 13.0")
-        check(not h.visible("#answerReveal"), "双方未都结束不揭晓")
-        eq(page.locator(".opt-mark:not([hidden])").count(), 0, "提前不得露出对错标记")
+        check(not h.visible("#redAnswerReveal") and not h.visible("#blueAnswerReveal"), "双方未都结束不揭晓")
+        eq(
+            page.locator(".opt-mark:not([hidden])").all_inner_texts(),
+            ["已选 " + "ABCD"[red_wrong]],
+            "等待期间只显示红方已选哪个字母，不泄露对错",
+        )
         eq(page.locator(".opt-btn.is-correct").count(), 0, "提前不得露出正确项")
 
         # 蓝方答对：双方都结束，立即揭晓
@@ -293,14 +313,17 @@ def test_dual_answer_cycle(browser):
         eq(s["sides"]["red"]["correct"], False, "红方答错")
         eq(s["sides"]["blue"]["correct"], True, "蓝方答对")
         check(s["sides"]["red"]["submitted"] and s["sides"]["blue"]["submitted"], "双方均已提交")
-        check(h.visible("#answerReveal"), "揭晓应显示")
-        eq(h.txt("#answerCorrectText"), r["q"]["options"][0], "揭晓正确答案文本")
-        detail = h.txt("#answerDetail")
-        check(detail.startswith("出自" + r["source"]), f"揭晓出处不对：{detail}")
-        check("考点：" + r["q"]["point"] in detail, "揭晓应含考点")
-        check("旧版课题：" + r["q"]["oldTitle"] in detail, "揭晓应含旧版课题")
+        check(h.visible("#redAnswerReveal") and h.visible("#blueAnswerReveal"), "揭晓应同时显示在两侧题面")
+        eq(h.txt("#redAnswerCorrectText"), r["q"]["options"][0], "红方揭晓正确答案文本")
+        eq(h.txt("#blueAnswerCorrectText"), r["q"]["options"][0], "蓝方揭晓正确答案文本")
+        for side in SIDES:
+            detail = h.txt(f"#{side}AnswerDetail")
+            check(detail.startswith("出自" + r["source"]), f"{side} 揭晓出处不对：{detail}")
+            check("考点：" + r["q"]["point"] in detail, f"{side} 揭晓应含考点")
+            check("旧版课题：" + r["q"]["oldTitle"] in detail, f"{side} 揭晓应含旧版课题")
         eq(h.txt("#redStatus"), "答错", "红方答错状态")
         eq(h.txt("#blueStatus"), "答对", "蓝方答对状态")
+        eq(page.locator(".opt-btn.is-submitted").count(), 0, "揭晓后不再显示待判定的已选高亮")
         eq(page.locator(".opt-btn.is-correct").count(), 2, "两侧各标一个正确答案")
         eq(page.locator(".opt-btn.is-wrong").count(), 1, "仅红方错选标红")
         eq(page.locator(".opt-btn.is-wrong").get_attribute("data-side"), "red", "错选属于红方")
@@ -308,6 +331,7 @@ def test_dual_answer_cycle(browser):
         marks = page.evaluate("Array.from(document.querySelectorAll('.opt-mark')).filter(n => !n.hidden).map(n => n.textContent)")
         eq(marks.count("✓ 正确答案"), 2, "正确标记数量")
         eq(marks.count("✗ 答错"), 1, "答错标记数量")
+        eq(h.stage()["shipsVisible"], {"red": False, "blue": True}, "揭晓后只有答对的蓝方开始亮相战船")
         h.screenshot("e2e-reveal-1920.png")
 
         # 揭晓 2 秒后进入交锋：只有蓝方强攻快帆船（单方答对）
@@ -339,6 +363,7 @@ def test_dual_answer_cycle(browser):
         eq(s["stats"]["red"], {"correct": 0, "wrong": 1, "timeout": 0}, "红方统计")
         eq(s["stats"]["blue"], {"correct": 1, "wrong": 0, "timeout": 0}, "蓝方统计")
         check(not h.stage()["tagVisible"], "新回合收起 3D 舰铭牌")
+        eq(h.stage()["shipsVisible"], {"red": False, "blue": False}, "下一题选档前重新隐藏全部战船")
 
         # 第 2 题：红方因为上一题答错，作答前 3 秒冷却；选档不受影响
         h.tier("red", "steady")
@@ -382,28 +407,42 @@ def test_dual_answer_cycle(browser):
 
 
 # ---------------------------------------------------------------------------
-# 3. 3 秒自动稳守 + 超时 + 双冷却
+# 3. 无选档倒计时（不会自动稳守）+ 超时 + 双冷却
 # ---------------------------------------------------------------------------
 
 
-def test_auto_steady_and_timeout(browser):
+def test_no_tier_timer_and_timeout(browser):
     h = GamePage(browser)
     try:
         h.to_tier_select()
+        s = h.st()
+        eq(s["phase"], "tierSelect", "进入选档")
+        eq(h.txt("#redTimer"), "—", "选档阶段不显示倒计时")
+        eq(h.txt("#blueTimer"), "—", "选档阶段不显示倒计时")
+        eq(h.txt("#redStatus"), "请选档", "红方等待选档")
+        eq(h.txt("#blueStatus"), "请选档", "蓝方等待选档")
+        eq(h.stage()["shipsVisible"], {"red": False, "blue": False}, "选档阶段不摆出战船")
+
         h.tier("red", "assault")
         s = h.st()
         eq(s["phase"], "tierSelect", "只有红方选档，仍在等蓝方")
-        h.advance(2999)
-        eq(h.st()["phase"], "tierSelect", "2.999 秒仍等蓝方手动选")
-        h.advance(1)
+        eq(h.txt("#redStatus"), "已选档 · 等对方", "红方已选档 · 等对方")
+        eq(h.txt("#blueStatus"), "请选档", "蓝方仍待选")
+        eq(h.txt("#redTimer"), "—", "选完一方仍无倒计时")
+        h.advance(60000)
         s = h.st()
-        eq(s["phase"], "answer", "3 秒到自动开始作答")
-        eq(s["sides"]["blue"]["tier"], "steady", "未选档自动稳守")
-        eq(s["sides"]["blue"]["tierWasAuto"], True, "自动稳守应有标记")
+        eq(s["phase"], "tierSelect", "等待 60 秒也不会自动稳守")
+        eq(s["sides"]["blue"]["tierChosen"], False, "蓝方未被自动选档")
+        eq(s["sides"]["blue"]["tierWasAuto"], False, "没有自动选档标记")
         eq(s["sides"]["red"]["tier"], "assault", "红方保持强攻")
+
+        h.tier("blue", "steady")
+        s = h.st()
+        eq(s["phase"], "answer", "双方手动选完后立刻开始作答")
         eq(s["sides"]["red"]["tierWasAuto"], False, "红方手动选档")
-        eq(h.txt("#redTierPill"), "强攻 · 14 秒", "自动开始后显示双方档位")
-        eq(h.txt("#blueTierPill"), "稳守 · 20 秒", "蓝方自动稳守已公开")
+        eq(s["sides"]["blue"]["tierWasAuto"], False, "蓝方手动选档")
+        eq(h.txt("#redTierPill"), "强攻 · 14 秒", "双方选完后公开红方档位")
+        eq(h.txt("#blueTierPill"), "稳守 · 20 秒", "双方选完后公开蓝方档位")
         eq(h.txt("#redTimer"), "14.0", "红强攻倒计时")
         eq(h.txt("#blueTimer"), "20.0", "蓝稳守倒计时")
 
@@ -425,6 +464,7 @@ def test_auto_steady_and_timeout(browser):
         eq(s["sides"]["blue"]["timedOut"], True, "蓝方超时")
         eq(h.txt("#redStatus"), "超时", "揭晓时红方超时")
         eq(h.txt("#blueStatus"), "超时", "揭晓时蓝方超时")
+        eq(h.stage()["shipsVisible"], {"red": False, "blue": False}, "双方超时不出战船")
 
         h.advance(2000)
         s = h.st()
@@ -458,7 +498,7 @@ def test_auto_steady_and_timeout(browser):
         check(h.visible("#redStatus") and h.txt("#redStatus") == "作答中", "解锁后红方作答中")
 
         h.assert_clean()
-        print("  auto: 自动稳守、先后超时、双冷却与 3 秒解锁全部通过")
+        print("  no-timer: 选档不读秒、久等不稳守、先后超时、双冷却与 3 秒解锁全部通过")
     finally:
         h.close()
 
@@ -596,16 +636,24 @@ def test_time_up_ui(browser):
         h.tier("blue", "steady")
         s = h.st()
         eq(s["phase"], "answer", "选档后进入作答")
-        # 推进到硬截止，再给收尾的揭晓/交锋留出时间
-        h.advance(240000)
+        # 双方不答：20 秒作答超时 → 2 秒揭晓 → 第 2 题选档。
+        # 现在没有选档倒计时，会一直停在选档，直到 4:00 硬截止。
+        h.advance(20000)
         s = h.st()
-        check(s["phase"] in ("reveal", "battle", "result"), f"4:00 时不能还停在作答/选档：{s['phase']}")
-        for _ in range(5):
-            if h.st()["phase"] == "result":
-                break
-            h.advance(2000)
+        eq(s["phase"], "reveal", "20 秒后双方超时并揭晓")
+        h.advance(2000)
         s = h.st()
-        eq(s["phase"], "result", "时间到并收完当前回合后结算")
+        eq(s["phase"], "tierSelect", "第 1 题无兵结束后进入第 2 题选档")
+        eq(s["roundNo"], 2, "第 2 题尚未选档")
+        eq(s["wall"], {"red": 40, "blue": 40}, "无人答对不减要塞耐久")
+        h.advance(100000)
+        s = h.st()
+        eq(s["phase"], "tierSelect", "选档阶段没有倒计时，等待 100 秒也不会自动开局")
+        eq(s["match"]["remainingMs"], 118000, "等待 100 秒后仍剩 118 秒")
+        eq(s["sides"]["red"]["tierChosen"], False, "无人选档")
+        h.advance(118000)
+        s = h.st()
+        eq(s["phase"], "result", "4:00 到点时直接按剩余要塞结算")
         eq(s["result"]["reason"], "time", "结算原因时间到")
         eq(s["result"]["winner"], "draw", "双方未答对、墙血相同→平局")
         eq(s["result"]["wall"], {"red": 40, "blue": 40}, "无人答对时要塞耐久不变")
@@ -615,8 +663,9 @@ def test_time_up_ui(browser):
         eq(h.txt("#resultTitle"), "平局", "平局标题")
         check("时间到" in h.txt("#resultReason"), "结算原因说明时间到")
         check("要塞耐久相同" in h.txt("#resultSub"), "平局说明双方要塞耐久相同")
-        check(int(h.txt("#resRounds")) >= 8, "4 分钟内应完成多题")
-        check(int(h.txt("#resRedTimeout")) >= 8, "红方超时次数与回合数一致")
+        eq(h.txt("#resRounds"), "2", "超时后停在第 2 题选档，到点时回合数为 2")
+        eq(h.txt("#resRedTimeout"), "1", "红方超时 1 次")
+        eq(h.txt("#resBlueTimeout"), "1", "蓝方超时 1 次")
         h.screenshot("e2e-result-time-1920.png")
 
         # 时间到结算后“再来一局”能完整重开
@@ -641,25 +690,26 @@ LAYOUT_JS = """() => {
     return { left: b.left, top: b.top, right: b.right, bottom: b.bottom, width: b.width, height: b.height };
   };
   const qs = (sel) => Array.from(document.querySelectorAll(sel));
+  const sideOf = (el) => (el.closest('#redPanel') ? 'red' : 'blue');
   const opts = qs('.opt-btn').map(el => ({ side: el.dataset.side, pos: el.dataset.pos, ...rect(el), overflowH: el.scrollHeight - el.clientHeight, overflowW: el.scrollWidth - el.clientWidth }));
   const tiers = qs('.tier-btn').map(el => ({ side: el.dataset.side, tier: el.dataset.tier, ...rect(el), visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length) }));
-  const card = document.querySelector('.question-card');
-  const stem = document.querySelector('#questionStem');
+  const cards = qs('.question-card').map(el => ({ side: sideOf(el), ...rect(el), overflowH: el.scrollHeight - el.clientHeight, overflowW: el.scrollWidth - el.clientWidth, cardClass: el.className }));
+  const stems = qs('.question-stem').map(el => ({ side: sideOf(el), ...rect(el), font: parseFloat(getComputedStyle(el).fontSize), text: el.textContent, overflowH: el.scrollHeight - el.clientHeight, overflowW: el.scrollWidth - el.clientWidth }));
+  const panels = {};
+  const bars = {};
+  for (const side of ['red', 'blue']) {
+    panels[side] = rect(document.querySelector('#' + side + 'Panel'));
+    bars[side] = rect(document.querySelector('#' + side + 'Panel .player-bar'));
+  }
   return {
     vw: innerWidth, vh: innerHeight,
     scrollW: document.documentElement.scrollWidth, scrollH: document.documentElement.scrollHeight,
     hud: rect(document.querySelector('.hud')),
     stage: rect(document.querySelector('.stage-shell')),
-    card: rect(card), playGrid: rect(document.querySelector('.play-grid')),
-    redPanel: rect(document.querySelector('#redPanel')), bluePanel: rect(document.querySelector('#bluePanel')),
-    tiers, opts,
-    stemFont: parseFloat(getComputedStyle(stem).fontSize),
-    stemText: stem.textContent,
-    cardOverflowH: card.scrollHeight - card.clientHeight,
-    cardOverflowW: card.scrollWidth - card.clientWidth,
-    cardClass: card.className,
+    answerArea: rect(document.querySelector('.answer-area')),
+    playGrid: rect(document.querySelector('.play-grid')),
+    panels, bars, cards, stems, tiers, opts,
     gameHidden: document.querySelector('#gameScreen').hidden,
-    visibleCorrect: null
   };
 }"""
 
@@ -672,10 +722,28 @@ def layout_checks(m, vw, vh, label, phase):
     check(m["stage"]["top"] >= -tol, f"{label}/{phase}: 3D 舞台超出视口顶部")
     check(m["hud"]["top"] >= m["stage"]["top"] - tol, f"{label}/{phase}: 顶栏超出 3D 舞台")
     check(m["hud"]["bottom"] <= m["stage"]["bottom"] + tol, f"{label}/{phase}: 顶栏超出 3D 舞台底部")
-    check(m["stage"]["bottom"] <= m["card"]["top"] + tol, f"{label}/{phase}: 3D 舞台与题面重叠")
-    check(m["card"]["bottom"] <= m["playGrid"]["top"] + tol, f"{label}/{phase}: 题面与操作区重叠")
     check(m["playGrid"]["bottom"] <= vh + tol, f"{label}/{phase}: 操作区超出视口")
-    check(m["bluePanel"]["left"] - m["redPanel"]["right"] >= 1, f"{label}/{phase}: 红蓝区之间应有间隙")
+    eq(len(m["cards"]), 2, f"{label}/{phase}: 应有两个独立题面卡")
+    eq(len(m["stems"]), 2, f"{label}/{phase}: 应有两个独立题干")
+    check(m["panels"]["blue"]["left"] - m["panels"]["red"]["right"] >= 1, f"{label}/{phase}: 红蓝区之间应有间隙")
+    for side in SIDES:
+        panel = m["panels"][side]
+        card = next(c for c in m["cards"] if c["side"] == side)
+        stem = next(s for s in m["stems"] if s["side"] == side)
+        bar = m["bars"][side]
+        check(panel["top"] >= m["stage"]["bottom"] - tol, f"{label}/{phase}: {side} 操作区与 3D 舞台重叠")
+        check(panel["left"] >= -tol and panel["right"] <= vw + tol and panel["bottom"] <= vh + tol,
+              f"{label}/{phase}: {side} 面板越出视口 {panel}")
+        check(card["left"] >= panel["left"] - tol and card["right"] <= panel["right"] + tol,
+              f"{label}/{phase}: {side} 题面卡超出本方面板 {card}")
+        check(card["top"] >= panel["top"] - tol, f"{label}/{phase}: {side} 题面卡超出面板顶部")
+        check(card["bottom"] <= bar["top"] + tol, f"{label}/{phase}: {side} 题面卡与状态栏重叠")
+        check(card["overflowH"] <= 1, f"{label}/{phase}: {side} 题面卡有裁切：{card['overflowH']}px")
+        check(card["overflowW"] <= 1, f"{label}/{phase}: {side} 题面卡横向有裁切：{card['overflowW']}px")
+        check(stem["overflowH"] <= 1, f"{label}/{phase}: {side} 题干有裁切：{stem['overflowH']}px")
+        check(stem["overflowW"] <= 1, f"{label}/{phase}: {side} 题干横向有裁切：{stem['overflowW']}px")
+        if vw == 1920:
+            check(stem["font"] > 26, f"{label}/{phase}: {side} 1080 下长题干字号应 >26px，实际 {stem['font']}")
     tiers = [t for t in m["tiers"] if t["visible"]]
     if phase != "tierSelect":
         eq(tiers, [], f"{label}/{phase}: 非选档阶段应隐藏档位按钮")
@@ -690,15 +758,12 @@ def layout_checks(m, vw, vh, label, phase):
         check(min_opt >= 110, f"{label}/{phase}: 1080 下选项高度应≥110，实际 {min_opt:.1f}")
         if phase == "tierSelect":
             check(min_tier >= 96, f"{label}/{phase}: 1080 下档位高度应≥96，实际 {min_tier:.1f}")
-        check(m["stemFont"] > 26, f"{label}/{phase}: 1080 下长题干字号应 >26px，实际 {m['stemFont']}")
     else:
         check(min_opt >= 64, f"{label}/{phase}: 768 下选项高度应≥64，实际 {min_opt:.1f}")
-    check(m["cardOverflowH"] <= 1, f"{label}/{phase}: 题面/揭晓区有裁切：{m['cardOverflowH']}px")
-    check(m["cardOverflowW"] <= 1, f"{label}/{phase}: 题面横向有裁切：{m['cardOverflowW']}px")
     for o in m["opts"]:
         check(o["overflowH"] <= 2, f"{label}/{phase}: 选项文字竖向裁切 {o['side']}#{o['pos']}：{o['overflowH']}px")
         check(o["overflowW"] <= 2, f"{label}/{phase}: 选项文字横向裁切 {o['side']}#{o['pos']}：{o['overflowW']}px")
-    return (min_opt, min_tier, m["stemFont"], m["card"]["height"])
+    return (min_opt, min_tier, min(s["font"] for s in m["stems"]), max(c["height"] for c in m["cards"]))
 
 
 def test_layout_two_viewports(browser):
@@ -731,7 +796,8 @@ def test_layout_two_viewports(browser):
             print(f"  layout {label}: 第 {attempts} 次抽到 47 字长题干")
 
             m = page.evaluate(LAYOUT_JS)
-            eq(len(m["stemText"]), 47, f"{label}: 长题 47 字")
+            eq([len(s["text"]) for s in m["stems"]], [47, 47], f"{label}: 两侧长题各 47 字")
+            eq(m["stems"][0]["text"], m["stems"][1]["text"], f"{label}: 两侧题面应为同一题")
             stats = layout_checks(m, vw, vh, label, "tierSelect")
             print(f"  layout {label} tierSelect: stemFont={stats[2]:.1f}px, 最小选项高={stats[0]:.1f}, 最小档位高={stats[1]:.1f}, 题卡高={stats[3]:.1f}")
             h.screenshot(f"layout-{label}-tierSelect.png")
@@ -751,10 +817,10 @@ def test_layout_two_viewports(browser):
             h.option("blue", (pos["blue"] + 1) % 4)
             s = h.st()
             eq(s["phase"], "reveal", f"{label}: 双方作答后揭晓")
-            check(h.visible("#answerReveal"), f"{label}: 揭晓区可见")
+            check(h.visible("#redAnswerReveal") and h.visible("#blueAnswerReveal"), f"{label}: 两侧揭晓区可见")
             m = page.evaluate(LAYOUT_JS)
             stats = layout_checks(m, vw, vh, label, "reveal")
-            print(f"  layout {label} reveal: stemFont={stats[2]:.1f}px, 最小选项高={stats[0]:.1f}, 题卡高={stats[3]:.1f}, card class={m['cardClass']}")
+            print(f"  layout {label} reveal: stemFont={stats[2]:.1f}px, 最小选项高={stats[0]:.1f}, 题卡高={stats[3]:.1f}, card class={m['cards'][0]['cardClass']}")
             h.screenshot(f"layout-{label}-reveal.png")
 
             # 交锋阶段：兵线动画中截图，布局仍不能溢出
@@ -954,7 +1020,7 @@ def main():
     tests = [
         ("setup_scope", test_setup_and_scope),
         ("dual_answer_cycle", test_dual_answer_cycle),
-        ("auto_steady_timeout", test_auto_steady_and_timeout),
+        ("no_tier_timer_timeout", test_no_tier_timer_and_timeout),
         ("break_result_restart_exit", test_break_result_restart_exit),
         ("time_up_ui", test_time_up_ui),
         ("layout_two_viewports", test_layout_two_viewports),
