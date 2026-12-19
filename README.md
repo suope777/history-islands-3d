@@ -1,20 +1,21 @@
 # 历史 · 海岛攻防 — 初中历史双人答题赛
 
-**可直接上课用的新版：[历史海岛攻防.html](历史海岛攻防.html)**（单文件、离线、零依赖）
+**最新成品（3D 版）：[历史海岛攻防-3D版.html](历史海岛攻防-3D版.html)** — 单文件、离线、约 2.92 MB，需支持 WebGL2 的 Edge 或 Chrome。
 
-两位同学各守一座海上要塞：同一道历史题、各自选作答时限，答对就派战船出征，先攻破对方要塞者获胜。一局最长 **4 分钟**，适合课堂热身。
+两位同学各守一座海岛要塞：同一道历史题、各自选作答时限，答对就派战船出征，先攻破对方要塞者获胜。一局最长 **4 分钟**，适合课堂热身。3D 版沿用原题库、规则和操作；画面上方是 Three.js 渲染的 3D 双岛战场，下方题面、档位、选项和结算改用与模型一致的深海军港＋金色边框 UI。
 
-![双方战船在交战海域互射](tests/screenshots/e2e-duel-1920.png)
+![3D 版中双方战船在交战海域互射](tests/screenshots/3d-e2e-duel-1920.png)
 
-> 旧版 [历史守城战.html](历史守城战.html) 仍保留作对照。旧版与新版使用同一套规则、题库和交互，只保留各自的画面，不互相覆盖。
+> 其他入口：**2D 轻量版** [历史海岛攻防.html](历史海岛攻防.html)（942,408 字节，无需 WebGL）仍保留，适合不支持 3D 的机器或更轻的课堂环境；**3D 试玩沙盒** [3D海盗要塞-试看.html](3D海盗要塞-试看.html) 留作镜头与炮击演示（不含答题）；更早的 [历史守城战.html](历史守城战.html) 也保留作对照。几个版本使用同一套规则、题库和交互，互不覆盖。
 
-## 3D 试看 Demo
+## 3D 成品与试看 Demo
 
-根据反馈另做了一个用 Kenney **Pirate Kit** 的 3D 视觉试看：[3D海盗要塞-试看.html](3D海盗要塞-试看.html)。可以旋转查看两座海岛要塞、切换三档战船“小兵”、切换镜头，并试红蓝双方三发炮击效果。它只用来确认 3D 方向，**尚未接入答题流程**；操作与素材限制见 [demo/README.md](demo/README.md)。
+- **3D 成品** `历史海岛攻防-3D版.html` 已接入完整答题流程：设置范围 → 3 秒选档 → 各自倒计时作答 → 揭晓 → 3D 战场交锋 → 结算。上方 3D 战场固定为横向海港视角，包含红蓝海岛要塞、三档战船、旗帜、棕榈与礁石；交锋时按引擎结果播放出船、互射、受击、沉没与炮击要塞。
+- **3D 试看 Demo** [3D海盗要塞-试看.html](3D海盗要塞-试看.html) 是早期视觉确认页，可拖动旋转、滚轮缩放并自由点播红蓝开炮；它不接入题库与规则。操作说明和素材限制见 [demo/README.md](demo/README.md)。
 
 ## 上课怎么用
 
-1. 在教室电脑上用 **Edge 或 Chrome** 双击打开 `历史海岛攻防.html`。
+1. 在教室电脑上用 **Edge 或 Chrome** 双击打开 `历史海岛攻防-3D版.html`；如果你的机器不支持 WebGL2，或课堂上明显卡顿，改开 2D 轻量版 `历史海岛攻防.html`。
 2. 在设置页选 **册别 → 单元 → 篇目**（每一级都有“全部”，初始为六册全部 **1792 题**）。点 **开始对局**；也可以先点 **全屏** 再开始。浏览器缩放保持 100%，横屏使用。
 3. 两位同学分别站在屏幕左、右两侧：**红方固定在左，蓝方固定在右**。对局中直接用手点自己一侧的档位和选项（鼠标也可以；不需要键盘）。
 4. 每回合先看同一道题，在 3 秒内各选档。双方选完（或 3 秒到）开始各自倒计时作答；两边都答完才一起揭晓。答对出船，揭晓后约 2 秒内完成出船、互射和炮击。
@@ -24,9 +25,9 @@
 
 ### 界面与操作提示
 
-- 顶栏：红/蓝要塞耐久条和数字（初始 40/40）、4:00 对局时钟、第 N 题、**全屏**、**退出本局**（会先确认，退出不保存）。
-- 中部：左侧红方要塞、右侧蓝方要塞，中间为夜海和交战海域。答对一方出船；双方都答对，两船驶入海域互射，幸存船再逼近对岸炮击一次；答错或超时不出船。
-- 下部：公共题面，下面左右各是状态/倒计时、三个选档按钮和 2×2 选项。
+- 顶栏（叠在 3D 舞台上缘）：红/蓝要塞耐久条和数字（初始 40/40）、4:00 对局时钟、第 N 题、**全屏**、**退出本局**（会先确认，退出不保存）。
+- 上部：3D 海岛战场。左侧红方海岛、右侧蓝方海岛；答对一方出船；双方都答对，两船驶到交战海域互射，幸存船再逼近对岸炮击一次；答错或超时不出船。2D 版同样位置是夜海与像素战船。
+- 下部：深色玻璃面板里的公共题面与答题区。选档阶段每侧有状态/倒计时、三个档位按钮和 2×2 选项；进入作答后档位按钮收起（已选档位仍显示在状态条），把垂直空间让给长题和选项。
 - 作答点击即锁定，不能修改；已答的一侧显示“已作答 · 等对方”，自己的倒计时冻结，对错要到双方都结束才揭晓。
 - 对局没有暂停，刷新/关闭页面即结束本局；不保存成绩。
 
@@ -55,17 +56,19 @@
 - 三级联动：在“全部”状态下直接选具体单元或篇目，会自动回填上一级；切换册别时，单元和篇目回到“全部”。实时显示 `当前范围共 N 题`，范围为 0 时不能开始（当前数据不会出现）。
 - 抽题：按选中范围洗牌依次取题，一轮内不重复，抽完重洗；题池大于 1 题时避免连续两题相同。
 
-## 海岛画面与素材
+## 画面、3D 素材与性能
 
-- 新版画面以 Kenney 的 **Monochrome Pirates** 素材包（CC0 1.0，无需署名）的 **Default 紫蓝配色 16×16 像素图集**为基础。用其中的甲板、船壳、桅杆、帆、岛岸、棕榈等原图切片重新着色拼接，生成 7 张派生 PNG：红/蓝要塞（112×128）、三档战船（各 112×132）、海岛和棕榈。
-- 夜海底色、月、星、水纹、舰炮炮弹和受击光效由 CSS/JS 绘制。字体使用系统字体，没有外链资源。
-- 素材来源和改写方式见 `tools/make-harbor-assets.py`；派生图在 `src/assets/harbor/`，由构建脚本以 base64 内嵌进新版单文件。
-- `kenney_pirate-kit` 3D 素材包用于制作 `3D海盗要塞-试看.html` 试看 Demo（见上）；它还没有进入可上课的 2D 答题版 `历史海岛攻防.html`。两个原始素材包不纳入 git 版本管理（见 `.gitignore`）。
+- **3D 成品**基于 Kenney **Pirate Kit 2.1**（CC0 1.0，无需署名）制作：选取 23 个 GLB 模型（大/中/小塔楼、城门与城墙、三档海盗船、加农炮与炮弹、旗帜、棕榈、礁石、木桶、货箱、码头与木板等）和 1 张共享贴图 `Textures/colormap.png`，全部以 base64 内嵌于 HTML，运行时零网络请求。
+- 成品里的“小兵”是**三档战船**：铁甲船用 `ship-pirate-small`，快帆船用 `ship-pirate-medium`，重炮船用 `ship-pirate-large`。Pirate Kit 本身不含人物模型，试看 Demo 与成品都把战船当作出征单位。
+- 显示层 `src3d/stage3d.js` 只负责 3D 舞台：摆放两座海岛要塞与战船、播放开炮/受击粒子、把引擎快照投影成画面；胜负、数值、冷却、倒计时仍完全由 `src/game-core.js` 驱动。页面打开时 3D 舞台空闲限帧 24 FPS，交锋时最高 60 FPS；题面、选项与结算均为 DOM，不随 3D 重排。实际帧率取决于教室电脑的 GPU/浏览器，建议课前试机；如果明显卡顿，请改开 2D 轻量版。
+- 3D 成品使用固定视角的横向海港舞台，不提供试看 Demo 的轨道旋转/缩放，也不需要用户操作镜头。
+- **2D 轻量版**保留 Kenney **Monochrome Pirates**（CC0 1.0）的 Default 紫蓝像素图集，由 `tools/make-harbor-assets.py` 生成 7 张派生 PNG（红/蓝要塞、三档像素战船、海岛与棕榈），以 base64 内嵌。2D 版不使用 WebGL，也不加载任何 3D 模型。
+- Three.js `0.187.0` 与 esbuild `0.28.2` 只在开发期构建使用，已列在 `package.json` 的 `devDependencies`；成品 HTML 已把 Three.js 与模型内联，教室电脑不需要 Node、npm 或联网。两个原始素材包不纳入 git（见 `.gitignore`）。
 
 ## 浏览器、离线与边界
 
-- 适用于现代 Chromium 内核浏览器（Edge、Chrome、多数教学一体机浏览器）。
-- 所有 CSS、JS、题库、像素 PNG（base64）全部内嵌在一个 HTML 中；不请求网络、不使用第三方库/字体/图片/音效。
+- 3D 版适用于支持 WebGL2 的现代 Chromium 内核浏览器（新版 Edge、Chrome、多数教学一体机浏览器）；2D 轻量版不依赖 WebGL，兼容面更广。
+- 所有 CSS、JS、题库、模型、贴图与 PNG（base64）全部内嵌在一个 HTML 中；不请求网络、不使用外部字体/图片/音效。3D 版运行时不需要 Node、npm。
 - 响应式：以 1920×1080 为基准，向下适配 1366×768；其他横屏比例按同样结构伸缩。整局单屏不滚动。
 - 全屏被浏览器拒绝时只提示、留在普通窗口照常可玩；窗口缩放或横竖屏变化不暂停、不重置。
 - 动画仅作反馈；规则与数值由独立引擎先算好，动画掉帧不会改变胜负。`prefers-reduced-motion` 下大幅缩短或去掉装饰动画。
@@ -75,10 +78,14 @@
 
 | 路径 | 说明 |
 | --- | --- |
-| `历史海岛攻防.html` | **新版交付物**：海岛主题单文件可玩版本 |
+| `历史海岛攻防-3D版.html` | **最新交付物**：3D 海盗要塞双人答题成品（单文件，约 2.92 MB，需 WebGL2） |
+| `历史海岛攻防.html` | **2D 轻量版**：像素海岛主题，无需 WebGL |
 | `历史守城战.html` | 旧版保留（规则相同，原守城主题） |
 | `3D海盗要塞-试看.html` | 3D 试看 Demo（仅视觉与炮击演示，不含答题流程） |
 | `demo/` | 3D Demo 的 Three.js 源码、构建脚本、冒烟脚本与说明 |
+| `build-3d.cjs` | 3D 成品构建脚本：打包 Stage/App、内联 23 个 GLB 与贴图、题库和样式，输出 `历史海岛攻防-3D版.html` |
+| `src3d/stage3d.js` | 3D 舞台：Three.js 场景、两座海岛要塞、三档战船、炮击/受击粒子；读取引擎快照，不决定规则 |
+| `src3d/app.js`、`src3d/template.html`、`src3d/styles.css` | 3D 成品的显示层：沿用原触控/倒计时/结算逻辑，换成 3D 舞台与深色海港题面 UI |
 | `src/index.template.html` | 页面骨架（海岛要塞、战船槽位、题库/素材/核心/显示占位符） |
 | `src/styles.css` | 基础布局、触控区域与双分辨率适配 |
 | `src/harbor.css` | 海岛主题覆盖层：夜海、配色、要塞、战船、炮弹与受击动画 |
@@ -89,29 +96,33 @@
 | `build.cjs` | 将样式、题库、核心、显示和内嵌像素素材合并为单 HTML；输出新版文件，不动旧版 |
 | `tools/make-harbor-assets.py` | 从 Kenney Monochrome Pirates 原始图集生成派生 PNG |
 | `tools/extract-bank.cjs`、`tools/read-bank.cjs` | 从参考文件提取并核对题库 |
-| `tests/` | 数据/核心/引擎/素材测试、Playwright E2E、验收表与截图 |
+| `tests/` | 数据/核心/引擎/素材测试、2D 与 3D 的 Playwright E2E、验收表与截图 |
+| `tests/e2e3d.py`、`tests/harbor3d.test.cjs` | 3D 成品 E2E（9 项）与单文件/内嵌完整性检查 |
 | `docs/superpowers/specs/` | 设计说明（含本次海岛换皮设计） |
 | `docs/superpowers/plans/` | 实现计划 |
 
 - 设计说明：[历史 · 海岛攻防设计说明](docs/superpowers/specs/2026-12-19-history-islands-reskin-design.md)
 - 原版设计：[守城攻防双人答题赛设计说明](docs/superpowers/specs/2026-12-19-history-castle-quiz-design.md)
 - 实现计划：[历史海岛攻防实现计划](docs/superpowers/plans/2026-12-19-history-islands-reskin.md)
-- 验收证据：[tests/ACCEPTANCE.md](tests/ACCEPTANCE.md)
+- 3D 成品验收证据：[tests/ACCEPTANCE-3D.md](tests/ACCEPTANCE-3D.md)
+- 2D 轻量版验收记录：[tests/ACCEPTANCE.md](tests/ACCEPTANCE.md)
 
 ## 开发与验证
 
-需要 Node.js 22 与 Python 3.13 + Playwright（仅开发期用，教室电脑不需要安装任何东西）：
+需要 Node.js 22 与 Python 3.13 + Playwright（仅开发期用，教室电脑不需要安装任何东西）。首次构建 3D 版前在开发目录运行一次 `npm install` 安装 `three` 与 `esbuild`：
 
 ```powershell
-node build.cjs
-node --test tests/data.test.cjs tests/core.test.cjs tests/engine.test.cjs tests/harbor.test.cjs
-& 'C:\Users\15454\AppData\Local\Programs\Python\Python313\python.exe' tests/e2e.py
+node build-3d.cjs
+node --test tests/data.test.cjs tests/core.test.cjs tests/engine.test.cjs tests/harbor.test.cjs tests/harbor3d.test.cjs
+$env:PYTHONUTF8='1'
+& 'C:\Users\15454\AppData\Local\Programs\Python\Python313\python.exe' tests/e2e3d.py
 ```
 
-- 数据/核心/引擎/素材：**27 项通过**（题库 5 + 纯规则 9 + 引擎 12 + 素材 1）。
-- 浏览器 E2E：**9 项通过**（设置与范围、完整双人作答与冷却、自动稳守与超时、破城/重开/退出、时间到、两分辨率布局、正常时钟、双方都答对互射、减少动态效果模式）。
+- 3D 版当前 Node 测试：**28 项通过**（题库 5 + 纯规则 9 + 引擎 12 + 2D/3D 素材与成品 2）。
+- 3D 版浏览器 E2E：**9 项通过**（设置与范围、完整双人作答与冷却、自动稳守与超时、破城/重开/退出、时间到、两分辨率布局、正常时钟、双方都答对 3D 互射、减少动态效果模式）。
 - E2E 只打开本地 `file://`，监听 `pageerror`/`console.error`，并断言不存在外部请求；截图在 `tests/screenshots/`。
-- 修改代码后请先重新 `node build.cjs`，再跑上面三条命令。
+- 2D 轻量版的构建与回归：`node build.cjs`，然后用 `tests/e2e.py` 和 `tests/harbor.test.cjs`（原有 27 项 Node + 9 项 E2E 验收见 [tests/ACCEPTANCE.md](tests/ACCEPTANCE.md)）。3D 改动不会改到 2D 的 `src/`。
+- 修改 3D 代码后请先重新 `node build-3d.cjs`，再跑上面的 Node 测试与 E2E。
 
 ## 本次未包含
 
