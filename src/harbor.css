@@ -1,0 +1,499 @@
+/* ============================================================
+   历史 · 海岛攻防 —— 表现层换肤
+   素材：Kenney Monochrome Pirates (CC0) · Default 紫蓝色板
+   本文件在 styles.css 之后加载，只覆盖视觉表现，不改布局骨架与交互。
+   ============================================================ */
+
+:root {
+  --red: #e85d54;
+  --red-deep: #a23636;
+  --red-bright: #ff9385;
+  --red-soft: #fbe3df;
+  --red-line: #e0b5ae;
+  --blue: #4b9fd8;
+  --blue-deep: #1c557b;
+  --blue-bright: #7acdf2;
+  --blue-soft: #dceef7;
+  --blue-line: #a8cde0;
+  --ink: #172139;
+  --ink-soft: #3e4d68;
+  --ink-faint: #6e7c94;
+  --paper: #f5eedc;
+  --paper-light: #fffaf0;
+  --paper-deep: #e7dcc4;
+  --line: #bfb08d;
+  --line-soft: #d9cfba;
+  --gold: #c49335;
+  --good: #26765e;
+  --good-soft: #d5eee3;
+  --bad: #b13a37;
+  --bad-soft: #f8dbd7;
+  --font-body: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
+  --font-title: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Source Han Sans SC", "WenQuanYi Micro Hei", sans-serif;
+}
+
+html,
+body { background: #10142b; }
+
+button:focus-visible,
+select:focus-visible { outline-color: #f0c969; }
+
+/* ============================================================
+   共享：夜空、月亮、星星、海面、像素岛
+   ============================================================ */
+
+.harbor-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.harbor-sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 66% 60%, rgba(197, 126, 136, 0.3) 0%, rgba(197, 126, 136, 0) 48%),
+    linear-gradient(180deg, #080d24 0%, #111d42 45%, #28335e 70%, #7b5c83 87%, #d58e85 100%);
+}
+
+.harbor-stars {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0.58;
+  background-image:
+    radial-gradient(circle, rgba(255, 240, 194, 0.95) 0 0.12rem, transparent 0.17rem),
+    radial-gradient(circle, rgba(177, 211, 255, 0.62) 0 0.09rem, transparent 0.14rem);
+  background-size: 23rem 19rem, 33rem 27rem;
+  background-position: 3rem 2rem, 12rem 8rem;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+
+.harbor-moon {
+  position: absolute;
+  right: 9%;
+  top: 10%;
+  width: 12rem;
+  height: 12rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 34%, #fff9db 0%, #f7dd99 52%, #d5a256 100%);
+  box-shadow: 0 0 4rem rgba(255, 222, 145, 0.38), 0 0 13rem rgba(255, 222, 145, 0.18);
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+.harbor-cloud {
+  position: absolute;
+  display: block;
+  height: 2.3rem;
+  border-radius: 99rem;
+  background: rgba(155, 169, 217, 0.14);
+  filter: blur(0.35rem);
+}
+.cloud-a { left: 4%; top: 28%; width: 30rem; }
+.cloud-b { right: 7%; top: 39%; width: 24rem; opacity: 0.7; }
+
+.harbor-image,
+.harbor-backdrop img,
+.battlefield img {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+}
+
+/* ============================================================
+   设置页：月夜海港
+   ============================================================ */
+
+.setup-screen { background: #0d1228; }
+.setup-screen::before { display: none; }
+.setup-card { z-index: 3; }
+
+.harbor-backdrop .harbor-island {
+  position: absolute;
+  z-index: 2;
+  bottom: 4%;
+  height: 14rem;
+  width: auto;
+  opacity: 0.62;
+  filter: drop-shadow(0 0.7rem 0.7rem rgba(0, 0, 0, 0.3));
+}
+.harbor-backdrop .island-a { left: -2rem; }
+.harbor-backdrop .island-b { right: -1rem; height: 10rem; opacity: 0.42; transform: scaleX(-1); }
+
+.harbor-backdrop .harbor-palm {
+  position: absolute;
+  z-index: 2;
+  bottom: 5%;
+  height: 8rem;
+  width: auto;
+  opacity: 0.85;
+  filter: drop-shadow(0 0.4rem 0.4rem rgba(0, 0, 0, 0.32));
+}
+.harbor-backdrop .palm-a { left: 22rem; }
+.harbor-backdrop .palm-b { right: 22rem; height: 6rem; }
+
+.harbor-backdrop .harbor-sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 25%;
+  z-index: 1;
+  overflow: hidden;
+  border-top: 0.16rem solid rgba(226, 197, 133, 0.28);
+  background: linear-gradient(180deg, rgba(93, 122, 177, 0.58) 0%, #375182 12%, #203253 52%, #111a35 100%);
+}
+.harbor-backdrop .harbor-sea i {
+  position: absolute;
+  display: block;
+  height: 0.22rem;
+  border-radius: 99rem;
+  background: rgba(178, 211, 246, 0.26);
+  box-shadow: 0 2.4rem 0 rgba(168, 202, 242, 0.1), 0 4.8rem 0 rgba(168, 202, 242, 0.07);
+}
+.harbor-backdrop .harbor-sea i:nth-child(1) { top: 18%; left: 5%; width: 24rem; }
+.harbor-backdrop .harbor-sea i:nth-child(2) { top: 34%; left: 37%; width: 31rem; }
+.harbor-backdrop .harbor-sea i:nth-child(3) { top: 56%; right: 7%; width: 26rem; }
+
+.harbor-idle-ship {
+  position: absolute;
+  z-index: 3;
+  left: 4.5%;
+  bottom: 6%;
+  height: 13rem;
+  width: auto;
+  filter: drop-shadow(0 0.5rem 0.55rem rgba(0, 0, 0, 0.35));
+  transform-origin: 50% 100%;
+  animation: harborBob 4.4s ease-in-out infinite;
+}
+
+@keyframes harborBob {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-0.55rem) rotate(1deg); }
+}
+
+.setup-head .eyebrow { color: #f1ce86; }
+.setup-head .eyebrow i { background: #f2c86c; }
+.setup-title { text-shadow: 0 0.35rem 0 rgba(7, 10, 27, 0.65), 0 0 2.2rem rgba(240, 190, 108, 0.18); }
+.title-red { color: #ff9b87; }
+.title-blue { color: #8cd5ff; }
+.setup-subtitle,
+.setup-lead { color: #f0e3c7; text-shadow: 0 0.1rem 0.35rem rgba(0, 0, 0, 0.55); }
+
+.setup-block {
+  border-color: rgba(238, 197, 112, 0.45);
+  background: rgba(255, 249, 235, 0.95);
+  box-shadow: 0 0.8rem 2.2rem rgba(2, 7, 22, 0.42), inset 0 0.1rem 0 rgba(255, 255, 255, 0.7);
+}
+
+.step-num {
+  background: #1a3150;
+  color: #ffe6a9;
+  border: 0.08rem solid rgba(239, 198, 112, 0.6);
+}
+.range-count { border-color: #d4bc8c; background: #f3e3c2; }
+
+.tier-guide-card { border-color: #d4bf99; background: #f8eed9; }
+.guide-icon {
+  overflow: hidden;
+  border: 0.08rem solid #9691bd;
+  background: linear-gradient(180deg, #d6d2ee 0%, #a9a3cf 100%);
+}
+.guide-ship {
+  display: block;
+  width: auto;
+  height: 5.35rem;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0.25rem 0.2rem rgba(30, 25, 64, 0.3));
+}
+
+.setup-actions .primary-btn,
+.result-actions .primary-btn {
+  background: linear-gradient(180deg, #ff8971 0%, #e45e4b 55%, #c93b37 100%);
+  box-shadow: 0 0.6rem 0 #71252b, 0 1rem 1.8rem rgba(6, 14, 34, 0.4);
+}
+.setup-actions .primary-btn:active { box-shadow: 0 0.25rem 0 #71252b; }
+.setup-actions .ghost-btn {
+  border-color: rgba(240, 198, 102, 0.62);
+  background: rgba(16, 30, 55, 0.78);
+  color: #ffe8b5;
+}
+.setup-actions .ghost-btn:hover { background: rgba(34, 59, 97, 0.94); }
+.setup-foot { color: #d9c79e; text-shadow: 0 0.1rem 0.25rem rgba(0, 0, 0, 0.5); }
+
+/* ============================================================
+   对局：HUD 与海战战场
+   ============================================================ */
+
+.game-screen {
+  background: #10142b;
+}
+
+.hud {
+  border-bottom: 0.1rem solid rgba(240, 198, 102, 0.28);
+  background: linear-gradient(180deg, #0e1b35 0%, #0c182f 55%, #081324 100%);
+  box-shadow: 0 0.45rem 1.1rem rgba(2, 7, 18, 0.5);
+}
+.hud-brand { color: #efd28c; font-family: var(--font-title); }
+.brand-seal {
+  background: #d4a23e;
+  color: #16233d;
+  box-shadow: inset 0 0 0 0.15rem rgba(16, 29, 50, 0.32);
+}
+.hud-clock { color: #ffe7a8; }
+.hud-clock.is-urgent { color: #ff9f88; }
+.hud-round { color: #c5d4ea; }
+.hud-wall-num { color: #c7d7ed; }
+.hud-wall-num b { color: #fff0ca; }
+.wall-bar { border-color: rgba(230, 208, 160, 0.28); background: rgba(0, 0, 0, 0.5); }
+.hud-red .wall-fill { background: linear-gradient(90deg, #a5343b, #e85d54 65%, #ff9b8c); }
+.hud-blue .wall-fill { background: linear-gradient(90deg, #1b5584, #4b9fd8 65%, #83d3f7); }
+.mini-btn { border-color: rgba(238, 197, 111, 0.36); color: #f6e4bd; }
+
+.battlefield {
+  border-bottom: 0.22rem solid rgba(233, 195, 120, 0.42);
+  background: #0d1630;
+}
+.battlefield .harbor-sky {
+  background:
+    radial-gradient(ellipse at 67% 62%, rgba(197, 126, 136, 0.28) 0%, rgba(197, 126, 136, 0) 46%),
+    linear-gradient(180deg, #080d22 0%, #111e42 44%, #24335f 69%, #6a537c 88%, #bd7f86 100%);
+}
+.battlefield .harbor-moon { right: 23%; top: 10%; width: 7.2rem; height: 7.2rem; }
+.battlefield .harbor-stars { opacity: 0.5; background-size: 19rem 16rem, 27rem 22rem; }
+
+.battlefield .harbor-far-island {
+  position: absolute;
+  z-index: 1;
+  bottom: 33%;
+  width: 15rem;
+  height: auto;
+  opacity: 0.3;
+  filter: drop-shadow(0 0.4rem 0.4rem rgba(0, 0, 0, 0.2));
+}
+.battlefield .far-a { left: 15.5%; }
+.battlefield .far-b { right: 15.5%; transform: scaleX(-1); opacity: 0.22; width: 12rem; }
+.battlefield .harbor-palm { display: none; }
+
+.battlefield .harbor-sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 62%;
+  z-index: 1;
+  overflow: hidden;
+  border-top: 0.14rem solid rgba(195, 222, 249, 0.23);
+  background:
+    repeating-linear-gradient(172deg, transparent 0 3.8rem, rgba(156, 199, 244, 0.055) 3.8rem 4rem),
+    linear-gradient(180deg, #3e5d93 0%, #2e4a79 16%, #1d335b 56%, #0e1c38 100%);
+}
+.battlefield .harbor-sea i {
+  position: absolute;
+  display: block;
+  height: 0.2rem;
+  border-radius: 99rem;
+  background: rgba(177, 211, 247, 0.2);
+  box-shadow: 0 1.8rem 0 rgba(170, 206, 246, 0.08);
+}
+.battlefield .harbor-sea i:nth-child(1) { top: 24%; left: 8%; width: 19rem; }
+.battlefield .harbor-sea i:nth-child(2) { top: 44%; left: 37%; width: 23rem; }
+.battlefield .harbor-sea i:nth-child(3) { top: 64%; right: 9%; width: 18rem; }
+
+.harbor-midline {
+  position: absolute;
+  left: 50%;
+  bottom: 0.85rem;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  color: rgba(194, 222, 255, 0.6);
+  font-size: 1.55rem;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.harbor-midline span {
+  display: block;
+  width: 7rem;
+  height: 0.14rem;
+  background: repeating-linear-gradient(90deg, rgba(183, 217, 255, 0.42) 0 1rem, transparent 1rem 1.6rem);
+}
+.harbor-midline b { padding-left: 0.28em; }
+
+.battlefield .castle { width: 17rem; }
+.fort-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0.5rem 0.55rem rgba(2, 6, 20, 0.45));
+}
+.castle.is-hit .fort-art { animation: castle-hit 0.34s ease-out; }
+.castle-name { background: #8f2e35; }
+.castle.blue .castle-name { background: #1c557b; }
+.castle.is-hit::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 11rem;
+  height: 11rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6bf 0%, #ffbd62 24%, rgba(255, 125, 66, 0.7) 45%, transparent 71%);
+  filter: blur(0.15rem);
+  pointer-events: none;
+  animation: harborBurst 0.34s ease-out both;
+}
+.castle.is-hit .castle-name { background: #a63534; }
+.castle.blue.is-hit .castle-name { background: #235f88; }
+
+@keyframes harborBurst {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
+}
+
+.battle-hint {
+  border: 0.1rem solid rgba(237, 197, 113, 0.34);
+  background: rgba(7, 18, 39, 0.84);
+  color: #f8e8c8;
+}
+.battle-hint.is-battle { background: rgba(145, 52, 50, 0.95); }
+.battle-callout {
+  border-color: rgba(242, 199, 108, 0.68);
+  background: rgba(11, 28, 53, 0.96);
+  color: #ffe9b3;
+}
+.damage-float {
+  color: #ffe398;
+  text-shadow: 0 0.18rem 0.25rem rgba(7, 14, 31, 0.92), 0 0 1.4rem rgba(255, 184, 83, 0.7);
+}
+
+/* 战船：保留旧版的 .unit/.unit-body/.unit-hp/.unit-label 钩子 */
+.unit { bottom: 4.2rem; width: 11rem; }
+.unit-art {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 11rem;
+  height: 13.2rem;
+}
+.unit-icon {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-width: 11rem;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0.3rem 0.3rem rgba(3, 11, 28, 0.42));
+}
+.unit.red .unit-icon {
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.3rem 0.3rem rgba(3, 11, 28, 0.42)) hue-rotate(112deg) saturate(1.32) brightness(1.06);
+}
+.unit.blue .unit-icon {
+  transform: scaleX(-1);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0.3rem 0.3rem rgba(3, 11, 28, 0.42)) hue-rotate(-42deg) saturate(1.28) brightness(1.08);
+}
+.unit.red .unit-label { background: rgba(113, 37, 42, 0.92); }
+.unit.blue .unit-label { background: rgba(20, 69, 105, 0.92); }
+.unit-label { font-size: 1.55rem; }
+
+.unit.is-striking .unit-art::after {
+  content: "";
+  position: absolute;
+  top: 36%;
+  z-index: 2;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8c9 0%, #ffd466 30%, rgba(255, 133, 74, 0.78) 55%, transparent 72%);
+  pointer-events: none;
+  animation: muzzleFlash 0.16s ease-out both;
+}
+.unit.red.is-striking .unit-art::after { right: -2rem; }
+.unit.blue.is-striking .unit-art::after { left: -2rem; }
+
+.unit.is-hit .unit-art::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 3;
+  width: 6.6rem;
+  height: 6.6rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d1 0%, #ffbb59 25%, rgba(255, 135, 75, 0.62) 48%, transparent 70%);
+  pointer-events: none;
+  animation: muzzleFlash 0.24s ease-out both;
+}
+
+@keyframes muzzleFlash {
+  0% { opacity: 0; transform: scale(0.45); }
+  35% { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+/* 炮弹：由 app.js 依据引擎 tick 时间摆放，不使用真实计时器 */
+.shot {
+  position: absolute;
+  z-index: 5;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.75rem 0 0 -0.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #fffbe0 0%, #ffd16d 40%, #ff8a4f 70%, #b43835 100%);
+  box-shadow: 0 0 1.1rem rgba(255, 160, 76, 0.75);
+  pointer-events: none;
+}
+.shot.red { box-shadow: 0 0 1.1rem rgba(255, 123, 96, 0.8); }
+.shot.blue { box-shadow: 0 0 1.1rem rgba(115, 196, 255, 0.82); }
+.shot.is-trail::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 4.4rem;
+  height: 0.28rem;
+  margin-top: -0.14rem;
+  border-radius: 99rem;
+  background: linear-gradient(90deg, rgba(255, 220, 150, 0.75), transparent);
+}
+.shot.is-trail.shot-right::after { right: 100%; }
+.shot.is-trail.shot-left::after { left: 100%; transform: scaleX(-1); }
+
+/* ============================================================
+   答题区：在夜色海面下保持原来的米白纸面
+   ============================================================ */
+
+.answer-area {
+  border-top: 0.2rem solid rgba(240, 198, 102, 0.42);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.42) 0%, transparent 55%),
+    linear-gradient(180deg, #f5ecd7 0%, #eddbb9 100%);
+}
+.play-grid::before { border-left-color: rgba(46, 80, 125, 0.23); }
+.question-card { border-color: #c8b086; box-shadow: 0 0.25rem 0.7rem rgba(8, 19, 40, 0.18), inset 0 0 0 0.35rem rgba(255, 255, 255, 0.35); }
+
+.countdown-overlay {
+  background: radial-gradient(circle at 50% 38%, rgba(35, 59, 106, 0.95) 0%, rgba(7, 12, 30, 0.97) 70%);
+  color: #f6e7c8;
+}
+.countdown-kicker { color: #eacb8b; }
+.countdown-note { color: #c9d3e9; }
+.result-overlay { background: rgba(4, 10, 26, 0.82); }
+.confirm-overlay { background: rgba(4, 10, 26, 0.68); }
+.result-card { border-color: #c99e58; }
+.result-stats thead th { background: #e5d2ac; }

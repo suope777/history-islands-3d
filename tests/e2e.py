@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""历史守城战 · 浏览器端到端验收（Playwright，桌面 Chromium，触控 PointerEvent）。"""
+"""历史·海岛攻防 · 浏览器端到端验收（Playwright，桌面 Chromium，触控 PointerEvent）。"""
 
 from __future__ import annotations
 
@@ -10,8 +10,11 @@ import traceback
 
 from playwright.sync_api import sync_playwright
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-HTML = ROOT / "历史守城战.html"
+HTML = ROOT / "历史海岛攻防.html"
 SHOTS = ROOT / "tests" / "screenshots"
 SHOTS.mkdir(parents=True, exist_ok=True)
 BASE_URL = HTML.as_uri()
@@ -121,8 +124,20 @@ class GamePage:
 def test_setup_and_scope(browser):
     h = GamePage(browser)
     try:
+        page = h.page
         eq(h.st(), {"phase": "setup"}, "未开局应处于 setup")
-        eq(h.page.title(), "历史守城战 · 双人答题对决", "页面标题")
+        eq(h.page.title(), "历史海岛攻防 · 双人答题对决", "页面标题")
+        eq(h.txt("#setupTitle"), "海岛攻防", "页面主标题")
+        check("先认识三档战船" in h.txt("#setupScreen"), "设置页应介绍三档战船")
+        eq(page.locator("#setupScreen .harbor-backdrop").count(), 1, "设置页有像素海港场景")
+        eq(page.locator("#setupScreen svg use").count(), 0, "旧 SVG 城堡/兵种符号不再出现")
+        tier_label = page.locator('.tier-btn[data-side="red"][data-tier="steady"]').get_attribute("aria-label")
+        eq(tier_label, "稳守，20 秒，铁甲船，耐久 12，火力 4", "档位读屏标签用新称谓")
+        ship_imgs_ok = h.page.evaluate(
+            "() => Array.from(document.querySelectorAll('#setupScreen img[data-asset]'))"
+            ".every(img => img.complete && img.naturalWidth > 0 && img.naturalHeight > 0)"
+        )
+        check(ship_imgs_ok, "设置页的内嵌像素素材应全部加载成功")
         eq(h.txt("#rangeCount"), "当前范围共 1792 题", "初始题数")
         eq(h.scope(), {"book": "all", "unit": "all", "lesson": "all"}, "初始范围")
         eq(h.page.locator("#bookSelect option").count(), 7, "六册 + 全部")
@@ -225,6 +240,8 @@ def test_dual_answer_cycle(browser):
         check(h.visible("#redTierPill") and h.visible("#blueTierPill"), "作答阶段双方档位公开")
         eq(h.txt("#redTierPill"), "奇袭 · 9 秒", "红方公开档位")
         eq(h.txt("#blueTierPill"), "强攻 · 14 秒", "蓝方公开档位")
+        eq(page.locator('.tier-btn[data-side="red"][data-tier="raid"]').get_attribute("aria-pressed"), "true", "公开后档位 aria-pressed 为真")
+        eq(page.locator('.opt-btn[aria-disabled="false"]').count(), 8, "作答阶段选项 aria-disabled 为假")
         eq(page.locator(".opt-btn.is-answerable").count(), 8, "双方 4 个选项都可作答")
         eq(h.txt("#redTimer"), "9.0", "红方 9 秒档倒计时")
         eq(h.txt("#blueTimer"), "14.0", "蓝方 14 秒档倒计时")
@@ -242,6 +259,8 @@ def test_dual_answer_cycle(browser):
         check(not s["sides"]["blue"]["submitted"], "蓝方未作答")
         eq(h.txt("#redStatus"), "已作答 · 等对方", "红方显示已作答")
         eq(h.txt("#blueStatus"), "作答中", "蓝方继续作答")
+        eq(page.locator('.opt-btn[data-side="red"][aria-disabled="true"]').count(), 4, "红方作答后选项 aria 禁用")
+        eq(page.locator('.opt-btn[data-side="blue"][aria-disabled="false"]').count(), 4, "蓝方选项仍可用")
         frozen_red = s["sides"]["red"]["answerRemainingMs"]
         h.advance(1000)
         s = h.st()
@@ -277,18 +296,19 @@ def test_dual_answer_cycle(browser):
         eq(marks.count("✗ 答错"), 1, "答错标记数量")
         h.screenshot("e2e-reveal-1920.png")
 
-        # 揭晓 2 秒后进入交锋：只有蓝方强攻骑兵（单方答对）
+        # 揭晓 2 秒后进入交锋：只有蓝方强攻快帆船（单方答对）
         h.advance(2000)
         s = h.st()
         eq(s["phase"], "battle", "揭晓 2 秒后交锋")
         eq(page.locator(".unit").count(), 1, "只有答对的一方出兵")
-        eq(page.locator(".unit.blue").count(), 1, "蓝方骑兵出征")
-        check("蓝方强攻" in h.txt("#battleHint") and "骑兵" in h.txt("#battleHint"), "兵线提示应说明蓝方骑兵")
+        eq(page.locator(".unit.blue").count(), 1, "蓝方快帆船出征")
+        check("蓝方强攻" in h.txt("#battleHint") and "快帆船" in h.txt("#battleHint"), "船线提示应说明蓝方快帆船")
+        eq(h.txt(".unit.blue .unit-label"), "强攻 · 快帆船", "船只有新档位标签")
         h.advance(1200)
         s = h.st()
         eq(s["phase"], "battle", "交锋中")
         eq(s["wall"], {"red": 40, "blue": 40}, "交锋未结束前引擎不提前扣墙")
-        eq(h.txt("#redWallNumber"), "33", "兵临城下时顶栏预告扣 7 血")
+        eq(h.txt("#redWallNumber"), "33", "船临要塞时顶栏预告扣 7 耐久")
         eq(h.txt("#blueWallNumber"), "40", "蓝墙不变")
         check(h.page.locator(".damage-float").count() == 1, "应有伤害浮字节点")
         check(norm(h.page.locator(".damage-float").inner_text()).lstrip("−-") == "7", "伤害浮字 −7")
@@ -299,8 +319,8 @@ def test_dual_answer_cycle(browser):
         eq(s["phase"], "tierSelect", "交锋结束进入下一题选档")
         eq(s["roundNo"], 2, "进入第 2 题")
         eq(s["wall"], {"red": 33, "blue": 40}, "强攻 7 攻打红墙：33 / 40")
-        eq(h.txt("#redWallNumber"), "33", "HUD 红墙 33")
-        eq(h.txt("#blueWallNumber"), "40", "HUD 蓝墙 40")
+        eq(h.txt("#redWallNumber"), "33", "HUD 红方要塞 33")
+        eq(h.txt("#blueWallNumber"), "40", "HUD 蓝方要塞 40")
         eq(s["stats"]["red"], {"correct": 0, "wrong": 1, "timeout": 0}, "红方统计")
         eq(s["stats"]["blue"], {"correct": 1, "wrong": 0, "timeout": 0}, "蓝方统计")
         eq(page.locator(".unit").count(), 0, "新回合应清空兵线")
@@ -396,7 +416,7 @@ def test_auto_steady_and_timeout(browser):
         s = h.st()
         eq(s["phase"], "tierSelect", "无人答对跳过交锋，进入下一题")
         eq(s["roundNo"], 2, "进入第 2 题")
-        eq(s["wall"], {"red": 40, "blue": 40}, "无兵不扣城墙")
+        eq(s["wall"], {"red": 40, "blue": 40}, "无船不扣要塞耐久")
         eq(s["stats"]["red"], {"correct": 0, "wrong": 0, "timeout": 1}, "红方超时统计")
         eq(s["stats"]["blue"], {"correct": 0, "wrong": 0, "timeout": 1}, "蓝方超时统计")
 
@@ -474,8 +494,8 @@ def test_break_result_restart_exit(browser):
         check(h.visible("#resultOverlay"), "结算遮罩显示")
         eq(h.txt("#resultTitle"), "红方胜", "结算标题红方胜")
         eq(page.locator("#resultTitle").get_attribute("data-winner"), "red", "结算标题 data-winner")
-        check("率先破城" in h.txt("#resultReason"), "结算原因显示率先破城")
-        check("红方率先攻破" in h.txt("#resultSub"), "结算说明文案")
+        check("率先攻破要塞" in h.txt("#resultReason"), "结算原因显示率先攻破要塞")
+        check("红方率先攻破对方要塞" in h.txt("#resultSub"), "结算说明文案")
         for sel, expected in [
             ("#resRedWall", "40"), ("#resBlueWall", "0"),
             ("#resRedCorrect", "4"), ("#resRedWrong", "0"), ("#resRedTimeout", "0"),
@@ -510,7 +530,7 @@ def test_break_result_restart_exit(browser):
         page.click("#resultAgainBtn")
         s = h.st()
         eq(s["phase"], "countdown", "再来一局回到倒数")
-        eq(s["wall"], {"red": 40, "blue": 40}, "再来一局城墙重置")
+        eq(s["wall"], {"red": 40, "blue": 40}, "再来一局要塞耐久重置")
         eq(s["stats"]["red"], {"correct": 0, "wrong": 0, "timeout": 0}, "再来一局统计清零")
         eq(s["stats"]["blue"], {"correct": 0, "wrong": 0, "timeout": 0}, "再来一局蓝方统计清零")
         eq(s["roundNo"], 0, "倒数期间题号归零")
@@ -573,13 +593,13 @@ def test_time_up_ui(browser):
         eq(s["phase"], "result", "时间到并收完当前回合后结算")
         eq(s["result"]["reason"], "time", "结算原因时间到")
         eq(s["result"]["winner"], "draw", "双方未答对、墙血相同→平局")
-        eq(s["result"]["wall"], {"red": 40, "blue": 40}, "无人答对时墙血不变")
+        eq(s["result"]["wall"], {"red": 40, "blue": 40}, "无人答对时要塞耐久不变")
         eq(s["match"]["remainingMs"], 0, "剩余时间归零")
         eq(h.txt("#gameClock"), "00:00", "HUD 时钟 00:00")
         check(h.visible("#resultOverlay"), "时间到结算遮罩显示")
         eq(h.txt("#resultTitle"), "平局", "平局标题")
         check("时间到" in h.txt("#resultReason"), "结算原因说明时间到")
-        check("剩余城墙相同" in h.txt("#resultSub"), "平局说明剩余城墙相同")
+        check("要塞耐久相同" in h.txt("#resultSub"), "平局说明双方要塞耐久相同")
         check(int(h.txt("#resRounds")) >= 8, "4 分钟内应完成多题")
         check(int(h.txt("#resRedTimeout")) >= 8, "红方超时次数与回合数一致")
         h.screenshot("e2e-result-time-1920.png")
@@ -801,32 +821,48 @@ def test_duel_battle_ui(browser):
         s = h.st()
         eq(s["phase"], "battle", "揭晓后进入交锋")
         eq(s["battle"]["mode"], "duel", "双方都答对为 duel")
-        eq(s["battle"]["survivor"], "red", "强攻骑兵战胜稳守盾兵")
-        eq(s["battle"]["damage"], {"red": 0, "blue": 7}, "骑兵余血撞蓝城 7")
-        eq(page.locator(".unit").count(), 2, "两兵同时登场")
-        eq(page.locator(".unit.red").count(), 1, "红兵一")
-        eq(page.locator(".unit.blue").count(), 1, "蓝兵一")
-        eq(h.txt(".unit.red .unit-label"), "强攻 · 骑兵", "红兵标签")
-        eq(h.txt(".unit.blue .unit-label"), "稳守 · 盾兵", "蓝兵标签")
-        eq(h.txt(".unit.red .unit-hp-text"), "20/20", "骑兵初始血 20")
-        eq(h.txt(".unit.blue .unit-hp-text"), "12/12", "盾兵初始血 12")
+        eq(s["battle"]["survivor"], "red", "强攻快帆船战胜稳守铁甲船")
+        eq(s["battle"]["damage"], {"red": 0, "blue": 7}, "快帆船余血轰蓝方要塞 7")
+        eq(page.locator(".unit").count(), 2, "两船同时登场")
+        eq(page.locator(".unit.red").count(), 1, "红船一")
+        eq(page.locator(".unit.blue").count(), 1, "蓝船一")
+        eq(h.txt(".unit.red .unit-label"), "强攻 · 快帆船", "红船标签")
+        eq(h.txt(".unit.blue .unit-label"), "稳守 · 铁甲船", "蓝船标签")
+        eq(h.txt(".unit.red .unit-hp-text"), "20/20", "快帆船初始耐久 20")
+        eq(h.txt(".unit.blue .unit-hp-text"), "12/12", "铁甲船初始耐久 12")
+        eq(page.locator(".shot").count(), 5, "两船 4 次齐射 + 幸存船 1 次轰击的炮弹节点")
 
-        # 第 1 拍（650ms）：两兵各命中一次
-        h.advance(650)
-        eq(h.txt(".unit.red .unit-hp-text"), "16/20", "骑兵挨 4 血后 16/20")
-        eq(h.txt(".unit.blue .unit-hp-text"), "5/12", "盾兵挨 7 血后 5/12")
-        eq(page.locator(".unit.is-fallen").count(), 0, "第 1 拍无人倒下")
+        # 500ms：首轮炮弹在双方船之间飞行（不依赖真实计时器）
+        h.advance(500)
+        eq(page.locator(".shot:not([hidden])").count(), 2, "首轮 2 颗炮弹飞行中")
+        eq(page.locator(".shot.red:not([hidden])").count(), 1, "红船炮弹飞行中")
+        eq(page.locator(".shot.blue:not([hidden])").count(), 1, "蓝船炮弹飞行中")
+        h.advance(140)
+
+        # 第 1 拍（650ms）：两船各命中一次
+        h.advance(10)
+        eq(h.txt(".unit.red .unit-hp-text"), "16/20", "快帆船挨 4 后 16/20")
+        eq(h.txt(".unit.blue .unit-hp-text"), "5/12", "铁甲船挨 7 后 5/12")
+        eq(page.locator(".unit.is-fallen").count(), 0, "第 1 拍无船倒下")
         h.screenshot("e2e-duel-1920.png")
+        h.advance(30)
+        eq(page.locator(".unit.is-hit").count(), 2, "首轮齐射命中后两船都有受击闪光")
+        h.screenshot("e2e-duel-hit-1920.png")
 
-        # 第 2 拍（800ms）：盾兵归零、标记倒下；骑兵 12/20 存活
-        h.advance(150)
-        eq(h.txt(".unit.red .unit-hp-text"), "12/20", "第 2 拍后骑兵 12/20")
-        eq(h.txt(".unit.blue .unit-hp-text"), "0/12", "第 2 拍后盾兵 0/12")
-        eq(page.locator(".unit.blue.is-fallen").count(), 1, "蓝方盾兵标记倒下")
-        eq(page.locator(".unit.red.is-fallen").count(), 0, "红方骑兵仍站着")
+        # 第 2 拍（800ms）：铁甲船归零、标记倒下；快帆船 12/20 存活
+        h.advance(120)
+        eq(h.txt(".unit.red .unit-hp-text"), "12/20", "第 2 拍后快帆船 12/20")
+        eq(h.txt(".unit.blue .unit-hp-text"), "0/12", "第 2 拍后铁甲船 0/12")
+        eq(page.locator(".unit.blue.is-fallen").count(), 1, "蓝方铁甲船标记倒下")
+        eq(page.locator(".unit.red.is-fallen").count(), 0, "红方快帆船仍浮着")
 
-        # 冲击时刻（1370ms）：蓝墙顶栏预告 40→33，引擎仍未结算
-        h.advance(600)
+        # 冲击时刻（1400ms）：蓝方要塞顶栏预告 40→33，引擎仍未结算
+        h.advance(550)
+        shot_visible = page.locator(".shot.red:not([hidden])")
+        eq(shot_visible.count(), 1, "红船轰城炮弹飞行中")
+        check("shot-right" in shot_visible.first.get_attribute("class"), "红船炮弹带尾焰方向")
+        h.screenshot("e2e-duel-shot-1920.png")
+        h.advance(50)
         s = h.st()
         eq(s["phase"], "battle", "冲击时仍在交锋阶段")
         eq(h.txt("#blueWallNumber"), "33", "顶栏预告蓝墙 33")
@@ -834,6 +870,9 @@ def test_duel_battle_ui(browser):
         eq(h.st()["wall"], {"red": 40, "blue": 40}, "交锋结束前引擎墙血不变")
         check(h.visible(".damage-float"), "撞城伤害浮字可见")
         eq(h.txt(".damage-float"), "−7", "伤害浮字 −7")
+        check(not h.visible("#battleCallout"), "非致命轰击不播报攻破要塞")
+        eq(page.locator(".castle.blue.is-hit").count(), 1, "蓝方要塞受击状态")
+        eq(page.locator(".shot:not([hidden])").count(), 0, "炮弹命中后隐藏")
         h.screenshot("e2e-duel-impact-1920.png")
 
         # 2000ms 收尾：扣蓝墙 7，双方都答对，下一题不冷却
@@ -851,7 +890,57 @@ def test_duel_battle_ui(browser):
         eq(s["sides"]["red"]["cooldownRemainingMs"], 0, "答对不应触发下一题冷却（红）")
         eq(s["sides"]["blue"]["cooldownRemainingMs"], 0, "答对不应触发下一题冷却（蓝）")
         h.assert_clean()
-        print("  duel: 2 兵互击→血条 20→16→12 / 12→5→0→倒地→撞城 −7，统计与无冷却正确")
+        print("  duel: 2 船互射→耐久 20→16→12 / 12→5→0→沉没→轰要塞 -7，炮弹、受击、统计与无冷却正确")
+    finally:
+        h.close()
+
+
+def test_reduced_motion_ui(browser):
+    """减少动态效果时，交锋仍按引擎时钟结束，耐久/沉没信息仍可读。"""
+    h = GamePage(browser)
+    try:
+        page = h.page
+        check(
+            not page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"),
+            "默认应允许装饰动画",
+        )
+        normal_anim = page.evaluate(
+            "parseFloat(getComputedStyle(document.querySelector('.harbor-idle-ship')).animationDuration)"
+        )
+        check(normal_anim >= 4, f"正常模式应有海浪/船起伏动画，实际时长 {normal_anim}s")
+
+        page.emulate_media(reduced_motion="reduce")
+        page.reload(wait_until="load")
+        check(
+            page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches"),
+            "reduced-motion 模拟应生效",
+        )
+        reduced_anim = page.evaluate(
+            "parseFloat(getComputedStyle(document.querySelector('.harbor-idle-ship')).animationDuration)"
+        )
+        check(reduced_anim < 0.01, f"减少动态效果时应压缩 CSS 动画，实际 {reduced_anim}s")
+
+        h.to_tier_select()
+        h.tier("red", "assault")
+        h.tier("blue", "steady")
+        s = h.st()
+        pos = s["round"]["correctPosition"]
+        h.option("red", pos["red"])
+        h.option("blue", pos["blue"])
+        h.advance(2000)
+        eq(h.st()["phase"], "battle", "减少动态效果时仍进入交锋")
+        h.advance(650)
+        eq(h.txt(".unit.red .unit-hp-text"), "16/20", "减少动态效果时首拍耐久仍更新")
+        eq(h.txt(".unit.blue .unit-hp-text"), "5/12", "减少动态效果时蓝船受损数字可读")
+        h.advance(150)
+        eq(h.txt(".unit.blue .unit-hp-text"), "0/12", "减少动态效果时归零耐久可读")
+        eq(page.locator(".unit.blue.is-fallen").count(), 1, "减少动态效果时沉没标记仍出现")
+        h.advance(1200)
+        s = h.st()
+        eq(s["phase"], "tierSelect", "减少动态效果时 2 秒交锋仍按时结束")
+        eq(s["wall"], {"red": 40, "blue": 33}, "减少动态效果时幸存船仍扣蓝方 7 点要塞耐久")
+        h.assert_clean()
+        print(f"  reduced-motion: CSS 动画 {normal_anim}s → {reduced_anim}s；交锋仍按 2 秒结束并更新耐久 40→33")
     finally:
         h.close()
 
@@ -866,6 +955,7 @@ def main():
         ("layout_two_viewports", test_layout_two_viewports),
         ("normal_clock", test_normal_clock),
         ("duel_battle_ui", test_duel_battle_ui),
+        ("reduced_motion_ui", test_reduced_motion_ui),
     ]
     failures = []
     with sync_playwright() as p:

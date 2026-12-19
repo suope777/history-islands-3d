@@ -3,110 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <meta name="color-scheme" content="light">
-  <title>历史守城战 · 双人答题对决</title>
+  <meta name="color-scheme" content="dark">
+  <title>历史海岛攻防 · 双人答题对决</title>
   <style>/*__STYLES__*/</style>
 </head>
 <body>
-  <!-- 原创内联 SVG 图形：城墙、城门与三档兵种。没有外链素材。 -->
-  <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <symbol id="castle-art" viewBox="0 0 260 240">
-        <ellipse cx="130" cy="233" rx="118" ry="6" fill="#2b1c11" opacity=".2"/>
-        <g fill="var(--castle-wall)">
-          <rect x="22" y="92" width="46" height="136" rx="2"/>
-          <rect x="192" y="92" width="46" height="136" rx="2"/>
-          <rect x="22" y="76" width="12" height="26"/>
-          <rect x="39" y="76" width="12" height="26"/>
-          <rect x="56" y="76" width="12" height="26"/>
-          <rect x="192" y="76" width="12" height="26"/>
-          <rect x="209" y="76" width="12" height="26"/>
-          <rect x="226" y="76" width="12" height="26"/>
-          <rect x="54" y="124" width="152" height="104"/>
-          <rect x="56" y="108" width="17" height="24"/>
-          <rect x="82" y="108" width="17" height="24"/>
-          <rect x="108" y="108" width="17" height="24"/>
-          <rect x="134" y="108" width="17" height="24"/>
-          <rect x="160" y="108" width="17" height="24"/>
-          <rect x="186" y="108" width="17" height="24"/>
-        </g>
-        <g fill="var(--castle-roof)">
-          <rect x="16" y="98" width="58" height="7" rx="2"/>
-          <rect x="186" y="98" width="58" height="7" rx="2"/>
-          <path d="M129 27v74" stroke="var(--castle-roof)" stroke-width="5"/>
-          <path d="M132 29h40l-10 13 10 13h-40z" fill="var(--castle-flag)"/>
-        </g>
-        <path d="M108 228v-46a22 22 0 0 1 44 0v46z" fill="var(--castle-gate)"/>
-        <path d="M120 228v-44a10 10 0 0 1 20 0v44z" fill="#000" opacity=".28"/>
-        <g fill="var(--castle-gate)" opacity=".7">
-          <rect x="34" y="128" width="7" height="24" rx="3"/>
-          <rect x="48" y="128" width="7" height="24" rx="3"/>
-          <rect x="207" y="128" width="7" height="24" rx="3"/>
-          <rect x="221" y="128" width="7" height="24" rx="3"/>
-        </g>
-        <path d="M67 180h16v10H67zM177 180h16v10h-16z" fill="var(--castle-gate)" opacity=".35"/>
-        <path d="M100 228v-62h60v62" fill="none" stroke="var(--castle-roof)" stroke-width="4" opacity=".35"/>
-      </symbol>
-
-      <symbol id="icon-steady" viewBox="0 0 120 100">
-        <g fill="currentColor">
-          <path d="M84 54 106 29l5 6-23 27z"/>
-          <path d="M104 20h13l-2 13z" fill="var(--unit-detail, #fff4d8)" opacity=".75"/>
-          <circle cx="76" cy="26" r="10"/>
-          <path d="M62 39c4-5 24-5 29 0l6 25H55z"/>
-          <path d="M17 29h59v36c0 18-15 30-29 36-14-6-30-18-30-36z"/>
-        </g>
-        <path d="M32 45h30v10H32zM49 45v42" fill="none" stroke="#fff4d8" stroke-opacity=".55" stroke-width="3"/>
-      </symbol>
-
-      <symbol id="icon-assault" viewBox="0 0 120 100">
-        <g fill="currentColor">
-          <ellipse cx="57" cy="54" rx="28" ry="15"/>
-          <path d="M77 48 91 26l13 6-5 9-8-1-9 17z"/>
-          <path d="M37 63l-8 29h10l7-22zM69 64l4 28h10l-6-27zM51 62l-3 30h8l3-24z"/>
-          <path d="M31 47c-11 2-18 10-21 19 9-2 16-6 22-12z"/>
-          <circle cx="63" cy="20" r="9"/>
-          <path d="M52 29h21l6 24H46z"/>
-          <path d="M81 30 106 8l3 5-24 26z"/>
-          <path d="M106 5h9l-2 9z" fill="var(--unit-detail, #fff4d8)" opacity=".7"/>
-        </g>
-        <path d="M60 43c7 3 11 7 14 12" fill="none" stroke="#fff4d8" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/>
-      </symbol>
-
-      <symbol id="icon-raid" viewBox="0 0 120 100">
-        <g fill="currentColor">
-          <path d="M14 48 58 24l42 24z"/>
-          <rect x="18" y="48" width="78" height="28" rx="5"/>
-          <path d="M95 56h16v11H95z"/>
-          <path d="M112 51l8 11-8 11z"/>
-          <circle cx="36" cy="79" r="12"/>
-          <circle cx="80" cy="79" r="12"/>
-        </g>
-        <g fill="#fff4d8" opacity=".45">
-          <circle cx="36" cy="79" r="4"/>
-          <circle cx="80" cy="79" r="4"/>
-        </g>
-        <path d="M27 58h60M58 27v24" stroke="#fff4d8" stroke-opacity=".35" stroke-width="3"/>
-      </symbol>
-    </defs>
-  </svg>
-
   <div id="app">
     <section id="setupScreen" class="screen setup-screen" aria-labelledby="setupTitle">
-      <svg class="setup-hills" viewBox="0 0 1600 420" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <path d="M0 300Q210 180 430 275T900 250T1330 230T1600 290V420H0Z" fill="#d9bf91" opacity=".72"/>
-        <path d="M0 360Q250 280 480 330T980 310T1600 345V420H0Z" fill="#caab7b" opacity=".86"/>
-        <path d="M0 420V380Q180 330 350 360T700 380T1120 365T1600 375V420Z" fill="#b89665"/>
-      </svg>
+      <div class="harbor-backdrop" aria-hidden="true">
+        <div class="harbor-sky"><i class="harbor-stars"></i><i class="harbor-moon"></i></div>
+        <span class="harbor-cloud cloud-a"></span><span class="harbor-cloud cloud-b"></span>
+        <img class="harbor-island island-a" data-asset="island-a" alt="">
+        <img class="harbor-island island-b" data-asset="island-a" alt="">
+        <img class="harbor-palm palm-a" data-asset="palm" alt="">
+        <img class="harbor-palm palm-b" data-asset="palm" alt="">
+        <div class="harbor-sea"><i></i><i></i><i></i></div>
+        <img class="harbor-idle-ship" data-asset="ship-assault" alt="">
+      </div>
 
       <main class="setup-card">
         <header class="setup-head">
           <div class="setup-head-main">
             <p class="eyebrow"><span>初中历史</span><i></i><span>双人同屏</span><i></i><span>4 分钟一局</span></p>
-            <h1 id="setupTitle" class="setup-title"><span class="title-red">守城</span><span class="title-blue">攻防</span></h1>
-            <p class="setup-subtitle">同题竞答 · 择兵出征</p>
+            <h1 id="setupTitle" class="setup-title"><span class="title-red">海岛</span><span class="title-blue">攻防</span></h1>
+            <p class="setup-subtitle">同题竞答 · 择船出征</p>
           </div>
-          <p class="setup-lead">答得越快，兵越强。守住自己的城墙，<br>先攻破对方城门的同学获胜。</p>
+          <p class="setup-lead">答得越快，船越强。守住自己的要塞，<br>先攻破对方要塞的同学获胜。</p>
         </header>
 
         <section class="setup-block range-block" aria-labelledby="rangeHeading">
@@ -133,36 +55,36 @@
 
         <section class="setup-block rules-block" aria-labelledby="rulesHeading">
           <div class="block-head">
-            <h2 id="rulesHeading"><span class="step-num">贰</span>先认识三档兵种</h2>
-            <span class="rules-note">同题 · 各选时限 · 答对出兵</span>
+            <h2 id="rulesHeading"><span class="step-num">贰</span>先认识三档战船</h2>
+            <span class="rules-note">同题 · 各选时限 · 答对出船</span>
           </div>
           <div class="tier-guide">
             <div class="tier-guide-card steady">
-              <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-steady"></use></svg></span>
+              <span class="guide-icon" aria-hidden="true"><img class="guide-ship" data-asset="ship-steady" alt=""></span>
               <div class="guide-copy">
                 <div class="guide-line"><b>稳守</b><span>20 秒</span></div>
-                <div class="guide-line sub"><span>盾兵</span><span>血 12 · 攻 4</span></div>
+                <div class="guide-line sub"><span>铁甲船</span><span>耐久 12 · 火力 4</span></div>
               </div>
             </div>
             <div class="tier-guide-card assault">
-              <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-assault"></use></svg></span>
+              <span class="guide-icon" aria-hidden="true"><img class="guide-ship" data-asset="ship-assault" alt=""></span>
               <div class="guide-copy">
                 <div class="guide-line"><b>强攻</b><span>14 秒</span></div>
-                <div class="guide-line sub"><span>骑兵</span><span>血 20 · 攻 7</span></div>
+                <div class="guide-line sub"><span>快帆船</span><span>耐久 20 · 火力 7</span></div>
               </div>
             </div>
             <div class="tier-guide-card raid">
-              <span class="guide-icon" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#icon-raid"></use></svg></span>
+              <span class="guide-icon" aria-hidden="true"><img class="guide-ship" data-asset="ship-raid" alt=""></span>
               <div class="guide-copy">
                 <div class="guide-line"><b>奇袭</b><span>9 秒</span></div>
-                <div class="guide-line sub"><span>冲车</span><span>血 30 · 攻 12</span></div>
+                <div class="guide-line sub"><span>重炮船</span><span>耐久 30 · 火力 12</span></div>
               </div>
             </div>
           </div>
           <ul class="tips-list">
-            <li>双方答对：按所选档位出兵互打，活着的兵撞城一次。</li>
+            <li>双方答对：按所选档位战船互射，幸存者轰击对方要塞一次。</li>
             <li>答错或超时：下一题自己的选项冷却 3 秒，选档不受影响。</li>
-            <li>4 分钟到点：城墙血多者胜；先被破城立即结束。</li>
+            <li>4 分钟到点：要塞耐久多者胜；先被攻破要塞立即结束。</li>
           </ul>
         </section>
 
@@ -170,19 +92,19 @@
           <button id="startBtn" class="primary-btn" type="button">开始对局<span class="btn-arrow" aria-hidden="true">→</span></button>
           <button id="setupFullscreenBtn" class="ghost-btn" type="button">全屏</button>
         </div>
-        <p class="setup-foot">1792 题沿用参考题库 · 离线可用</p>
+        <p class="setup-foot">1792 题沿用参考题库 · 离线可用 · 场景素材：Kenney Monochrome Pirates · CC0</p>
       </main>
     </section>
 
-    <section id="gameScreen" class="screen game-screen" hidden aria-label="历史守城战对局">
+    <section id="gameScreen" class="screen game-screen" hidden aria-label="历史海岛攻防对局">
       <header class="hud" aria-label="对局信息">
-        <div class="hud-brand" aria-hidden="true"><span class="brand-seal">守</span><span>守城攻防</span></div>
+        <div class="hud-brand" aria-hidden="true"><span class="brand-seal">岛</span><span>海岛攻防</span></div>
         <div class="hud-side hud-red">
           <div class="hud-side-top">
-            <span class="hud-side-name"><i class="side-shape diamond"></i>红方城墙</span>
+            <span class="hud-side-name"><i class="side-shape diamond"></i>红方要塞</span>
             <span class="hud-wall-num"><b id="redWallNumber">40</b><span>/40</span></span>
           </div>
-          <div class="wall-bar" id="redWallBar" role="progressbar" aria-label="红方城墙" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><div class="wall-fill" id="redWallFill"></div></div>
+          <div class="wall-bar" id="redWallBar" role="progressbar" aria-label="红方要塞" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><div class="wall-fill" id="redWallFill"></div></div>
         </div>
         <div class="hud-center">
           <div class="hud-clock" id="gameClock">04:00</div>
@@ -190,10 +112,10 @@
         </div>
         <div class="hud-side hud-blue">
           <div class="hud-side-top">
-            <span class="hud-side-name"><i class="side-shape square"></i>蓝方城墙</span>
+            <span class="hud-side-name"><i class="side-shape square"></i>蓝方要塞</span>
             <span class="hud-wall-num"><b id="blueWallNumber">40</b><span>/40</span></span>
           </div>
-          <div class="wall-bar" id="blueWallBar" role="progressbar" aria-label="蓝方城墙" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><div class="wall-fill" id="blueWallFill"></div></div>
+          <div class="wall-bar" id="blueWallBar" role="progressbar" aria-label="蓝方要塞" aria-valuemin="0" aria-valuemax="40" aria-valuenow="40"><div class="wall-fill" id="blueWallFill"></div></div>
         </div>
         <div class="hud-tools">
           <button type="button" class="mini-btn" id="gameFullscreenBtn" data-action="fullscreen">全屏</button>
@@ -201,24 +123,23 @@
         </div>
       </header>
 
-      <section class="battlefield" id="battlefield" aria-label="中部战场">
-        <div class="bf-sun" aria-hidden="true"></div>
-        <svg class="bf-mountains" viewBox="0 0 1600 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          <path d="M0 230 180 110 300 170 480 70 660 180 800 120 960 200 1150 80 1320 170 1600 95V240H0Z" fill="#c9b892" opacity=".45"/>
-          <path d="M0 240V200L170 150 330 205 520 130 720 215 900 160 1100 220 1300 140 1500 200 1600 170V240Z" fill="#b7a27a" opacity=".5"/>
-        </svg>
-        <div class="bf-ground" aria-hidden="true"></div>
-        <div class="bf-midline" aria-hidden="true"><span></span><b>交战区</b><span></span></div>
+      <section class="battlefield" id="battlefield" aria-label="中部海战战场">
+        <div class="harbor-sky" aria-hidden="true"><i class="harbor-stars"></i><i class="harbor-moon"></i></div>
+        <img class="harbor-far-island far-a" data-asset="island-a" alt="">
+        <img class="harbor-far-island far-b" data-asset="island-a" alt="">
+        <img class="harbor-palm far-palm" data-asset="palm" alt="">
+        <div class="harbor-sea" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="harbor-midline" aria-hidden="true"><span></span><b>交战海域</b><span></span></div>
         <div class="castle red" id="redCastle" aria-hidden="true">
-          <div class="castle-name">◆ 红方城门</div>
-          <svg class="castle-svg" viewBox="0 0 260 240" aria-hidden="true" focusable="false"><use href="#castle-art"></use></svg>
+          <div class="castle-name">◆ 红方要塞</div>
+          <img class="fort-art" data-asset="fort-red" alt="">
         </div>
         <div class="castle blue" id="blueCastle" aria-hidden="true">
-          <div class="castle-name">■ 蓝方城门</div>
-          <svg class="castle-svg" viewBox="0 0 260 240" aria-hidden="true" focusable="false"><use href="#castle-art"></use></svg>
+          <div class="castle-name">■ 蓝方要塞</div>
+          <img class="fort-art" data-asset="fort-blue" alt="">
         </div>
         <div class="battle-stage" id="battleStage"></div>
-        <div class="battle-hint" id="battleHint">先读题，再择兵</div>
+        <div class="battle-hint" id="battleHint">先读题，再择船</div>
         <div class="battle-callout" id="battleCallout" hidden></div>
       </section>
 
@@ -262,23 +183,23 @@
       </section>
 
       <div class="overlay countdown-overlay" id="countdownOverlay" hidden aria-live="assertive">
-        <div class="countdown-kicker">守城攻防</div>
+        <div class="countdown-kicker">海岛攻防</div>
         <div class="countdown-number" id="countdownNumber">3</div>
         <div class="countdown-note">红方站左边 · 蓝方站右边<br>倒数结束即刻开始，计时不等人</div>
       </div>
 
       <div class="overlay result-overlay" id="resultOverlay" hidden>
         <div class="result-card" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
-          <p class="result-kicker">对局结束 <span id="resultReason">· 率先破城</span></p>
+          <p class="result-kicker">对局结束 <span id="resultReason">· 率先攻破要塞</span></p>
           <h2 class="result-title" id="resultTitle">平局</h2>
           <p class="result-sub" id="resultSub"></p>
           <div class="result-walls">
             <div class="result-wall red">
-              <span class="result-wall-label"><i class="side-shape diamond"></i>红方城墙</span>
+              <span class="result-wall-label"><i class="side-shape diamond"></i>红方要塞</span>
               <span class="result-wall-num"><b id="resRedWall">40</b><small>/ 40</small></span>
             </div>
             <div class="result-wall blue">
-              <span class="result-wall-label"><i class="side-shape square"></i>蓝方城墙</span>
+              <span class="result-wall-label"><i class="side-shape square"></i>蓝方要塞</span>
               <span class="result-wall-num"><b id="resBlueWall">40</b><small>/ 40</small></span>
             </div>
           </div>
@@ -314,6 +235,7 @@
 
   <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 
+  <script>const PIRATE_ASSETS=/*__PIRATE_ASSETS__*/;</script>
   <script>const BANK=/*__BANK__*/;</script>
   <script>/*__CORE__*/</script>
   <script>/*__APP__*/</script>

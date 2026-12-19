@@ -1,0 +1,9 @@
+# 用户提供的原始 Kenney 素材包：只用于重新生成 src/assets/harbor/ 中的派生图，
+# 不纳入 git；成品 HTML 已内嵌全部画面素材。
+kenney_pirate-kit/
+kenney_monochrome-pirates/
+
+# 本地临时测试产物
+tests/screenshots/harbor-smoke-*.png
+tests/e2e-run.log
+__pycache__/

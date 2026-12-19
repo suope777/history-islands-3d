@@ -5,6 +5,7 @@
   const SIDES = ['red', 'blue'];
   const SIDE_NAME = { red: '红方', blue: '蓝方' };
   const TIER_KEYS = C.TIER_KEYS;
+  const TIER_UNIT = { steady: '铁甲船', assault: '快帆船', raid: '重炮船' };
   const LETTERS = ['A', 'B', 'C', 'D'];
   const REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -12,6 +13,11 @@
 
   const $ = (id) => document.getElementById(id);
   const index = C.prepareBank(BANK);
+  const ASSETS = typeof PIRATE_ASSETS !== 'undefined' ? PIRATE_ASSETS : {};
+
+  function assetSrc(name) {
+    return ASSETS[name] || '';
+  }
 
   const dom = {
     app: $('app'),
@@ -159,6 +165,11 @@
     return t ? t.label + ' · ' + t.seconds + ' 秒' : '';
   }
 
+  function shipName(key) {
+    const t = C.TIERS[key];
+    return TIER_UNIT[key] || (t ? t.unit : '');
+  }
+
   /* ------------------------------------------------------------------ */
   /* 设置页：范围筛选                                                   */
   /* ------------------------------------------------------------------ */
@@ -220,7 +231,7 @@
         btn.className = 'tier-btn';
         btn.dataset.side = side;
         btn.dataset.tier = key;
-        btn.setAttribute('aria-label', t.label + '，' + t.seconds + ' 秒，' + t.unit + '，血量 ' + t.hp + '，攻击 ' + t.atk);
+        btn.setAttribute('aria-label', t.label + '，' + t.seconds + ' 秒，' + shipName(key) + '，耐久 ' + t.hp + '，火力 ' + t.atk);
 
         const top = document.createElement('span');
         top.className = 'tier-top';
@@ -236,10 +247,10 @@
         bottom.className = 'tier-bottom';
         const unit = document.createElement('span');
         unit.className = 'tier-unit';
-        unit.textContent = t.unit;
+        unit.textContent = shipName(key);
         const stats = document.createElement('span');
         stats.className = 'tier-stats';
-        stats.textContent = '血 ' + t.hp + ' · 攻 ' + t.atk;
+        stats.textContent = '耐久 ' + t.hp + ' · 火力 ' + t.atk;
         bottom.append(unit, stats);
 
         btn.append(top, bottom);
@@ -523,20 +534,16 @@
 
     const art = document.createElement('div');
     art.className = 'unit-art';
-    const NS = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(NS, 'svg');
-    svg.setAttribute('class', 'unit-icon');
-    svg.setAttribute('viewBox', '0 0 120 100');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-    const use = document.createElementNS(NS, 'use');
-    use.setAttribute('href', '#icon-' + tierKey);
-    svg.appendChild(use);
-    art.appendChild(svg);
+    const img = document.createElement('img');
+    img.className = 'unit-icon';
+    img.alt = '';
+    img.draggable = false;
+    img.src = assetSrc('ship-' + tierKey);
+    art.appendChild(img);
 
     const label = document.createElement('div');
     label.className = 'unit-label';
-    label.textContent = t.label + ' · ' + t.unit;
+    label.textContent = t.label + ' · ' + shipName(tierKey);
 
     body.append(hpBox, art, label);
     unit.appendChild(body);
@@ -555,6 +562,7 @@
       survivor: bt.survivor,
       timing: timing,
       units: {},
+      shots: [],
       damage: null,
     };
 
@@ -567,6 +575,30 @@
       unit.node.style.opacity = '0';
       dom.battleStage.appendChild(unit.node);
       ctx.units[side] = unit;
+    }
+
+    function addShot(side, kind, startAt, endAt) {
+      const shot = document.createElement('div');
+      shot.className = 'shot ' + side + ' is-trail ' + (side === 'red' ? 'shot-right' : 'shot-left');
+      shot.hidden = true;
+      shot.setAttribute('aria-hidden', 'true');
+      dom.battleStage.appendChild(shot);
+      ctx.shots.push({ el: shot, side: side, kind: kind, start: startAt, end: endAt });
+    }
+
+    if (ctx.mode === 'duel' && timing.tickTimes.length) {
+      let prevRed = bt.units.red.hp;
+      let prevBlue = bt.units.blue.hp;
+      for (let i = 0; i < bt.ticks.length; i++) {
+        const after = bt.ticks[i];
+        if (prevRed - after.redHp > 0) addShot('blue', 'tick', timing.tickTimes[i] - 160, timing.tickTimes[i]);
+        if (prevBlue - after.blueHp > 0) addShot('red', 'tick', timing.tickTimes[i] - 160, timing.tickTimes[i]);
+        prevRed = after.redHp;
+        prevBlue = after.blueHp;
+      }
+    }
+    if (ctx.survivor && timing.impactAt !== null && (bt.damage.red > 0 || bt.damage.blue > 0)) {
+      addShot(ctx.survivor, 'castle', timing.impactAt - 180, timing.impactAt);
     }
 
     const damageSide = bt.damage.blue > 0 ? 'blue' : bt.damage.red > 0 ? 'red' : null;
@@ -655,6 +687,43 @@
       unit.node.classList.toggle('is-leaving', leaving);
     }
 
+    // 炮弹在 tick 前沿路径飞行，到点即命中；演示只用状态时间，不额外计时。
+    for (const shot of ctx.shots) {
+      if (t < shot.start || t >= shot.end) {
+        shot.el.hidden = true;
+        continue;
+      }
+      const sp = clamp((t - shot.start) / (shot.end - shot.start), 0, 1);
+      const fromX = shot.kind === 'castle' ? pos[shot.side] : (shot.side === 'red' ? 44 : 56);
+      if (fromX === undefined) {
+        shot.el.hidden = true;
+        continue;
+      }
+      const targetX = shot.side === 'red'
+        ? (shot.kind === 'castle' ? 90 : 56)
+        : (shot.kind === 'castle' ? 10 : 44);
+      shot.el.style.left = lerp(fromX, targetX, easeInOut(sp)).toFixed(2) + '%';
+      shot.el.style.top = lerp(45, shot.kind === 'castle' ? 28 : 42, sp).toFixed(2) + '%';
+      shot.el.hidden = false;
+    }
+
+    const hitByTick = { red: false, blue: false };
+    if (ctx.mode === 'duel') {
+      for (let i = 0; i < bt.ticks.length; i++) {
+        const tt = timing.tickTimes[i];
+        if (t >= tt + 30 && t < tt + 190) {
+          const before = i === 0 ? { redHp: bt.units.red.hp, blueHp: bt.units.blue.hp } : bt.ticks[i - 1];
+          const current = bt.ticks[i];
+          if (before.redHp - current.redHp > 0) hitByTick.red = true;
+          if (before.blueHp - current.blueHp > 0) hitByTick.blue = true;
+        }
+      }
+    }
+    for (const side of SIDES) {
+      const unit = ctx.units[side];
+      if (unit) unit.node.classList.toggle('is-hit', hitByTick[side]);
+    }
+
     // 命中时才让顶栏血条预告扣血（引擎的血量在交锋结束才结算）。
     let targetSide = null;
     if (bt.damage.blue > 0) targetSide = 'blue';
@@ -673,21 +742,21 @@
       }
     }
 
-    // 中场的“同归于尽 / 破城”提示。
+    // 中场的“同归于尽 / 攻破要塞”提示。
     let callout = '';
     if (ctx.mode === 'duel' && !ctx.survivor && t >= timing.lastTick + 120) {
       callout = '同归于尽';
     } else if (hit && targetSide) {
       const wallAfter = Math.max(0, s.wall[targetSide] - bt.damage[targetSide]);
-      if (wallAfter <= 0) callout = '破城！';
+      if (wallAfter <= 0) callout = '攻破要塞！';
     }
     setHidden(dom.battleCallout, callout === '');
     setText(dom.battleCallout, callout);
   }
 
   function hintText(s) {
-    if (s.phase === 'countdown') return '先读题，再择兵';
-    if (s.phase === 'tierSelect') return '先读题，再择兵';
+    if (s.phase === 'countdown') return '先读题，再择船';
+    if (s.phase === 'tierSelect') return '先读题，再择船';
     if (s.phase === 'answer') return '点选项作答 · 不能更改';
     if (s.phase === 'reveal') return '答案揭晓，准备交锋';
     if (s.phase === 'battle' && s.battle) {
@@ -696,15 +765,15 @@
         const side = bt.survivor;
         const key = bt.units[side].tier;
         const t = C.TIERS[key];
-        return SIDE_NAME[side] + t.label + ' · ' + t.unit + '直取对方城门';
+        return SIDE_NAME[side] + t.label + ' · ' + shipName(key) + '直取对方要塞';
       }
       const redKey = bt.units.red.tier;
       const blueKey = bt.units.blue.tier;
-      if (bt.survivor) return C.TIERS[redKey].unit + '与' + C.TIERS[blueKey].unit + '在交战区相遇';
-      return C.TIERS[redKey].unit + '与' + C.TIERS[blueKey].unit + '同归于尽';
+      if (bt.survivor) return shipName(redKey) + '与' + shipName(blueKey) + '在交战海域相遇';
+      return shipName(redKey) + '与' + shipName(blueKey) + '同归于尽';
     }
     if (s.phase === 'result') return '对局结束';
-    return '先读题，再择兵';
+    return '先读题，再择船';
   }
 
   function renderHint(s) {
@@ -722,17 +791,17 @@
     const heading = r.winner === 'draw' ? '平局' : SIDE_NAME[r.winner] + '胜';
     dom.resultTitle.textContent = heading;
     dom.resultTitle.dataset.winner = r.winner;
-    dom.resultReason.textContent = r.reason === 'breach' ? '· 率先破城' : '· 时间到，比剩余城墙';
+    dom.resultReason.textContent = r.reason === 'breach' ? '· 率先攻破要塞' : '· 时间到，比剩余要塞耐久';
 
     let sub;
     if (r.reason === 'breach') {
       sub = r.winner === 'draw'
-        ? '双方城墙同时被攻破，本局平局。'
-        : SIDE_NAME[r.winner] + '率先攻破对方城门，赢下本局。';
+        ? '双方要塞同时被攻破，本局平局。'
+        : SIDE_NAME[r.winner] + '率先攻破对方要塞，赢下本局。';
     } else {
       sub = r.winner === 'draw'
-        ? '4 分钟到点，双方剩余城墙相同，本局平局。'
-        : '4 分钟到点，' + SIDE_NAME[r.winner] + '的剩余城墙更多，赢下本局。';
+        ? '4 分钟到点，双方要塞耐久相同，本局平局。'
+        : '4 分钟到点，' + SIDE_NAME[r.winner] + '的要塞耐久更多，赢下本局。';
     }
     dom.resultSub.textContent = sub;
 
@@ -1079,6 +1148,10 @@
   }
 
   function initialise() {
+    for (const img of document.querySelectorAll('img[data-asset]')) {
+      const src = assetSrc(img.dataset.asset);
+      if (src) img.src = src;
+    }
     buildControls();
     bindSetup();
     dom.startBtn.dataset.action = 'start';
